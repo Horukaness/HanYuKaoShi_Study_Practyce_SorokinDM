@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'dictionary_screen.dart';
-import 'dictionary_search.dart';
+import 'dictionary_filter.dart';
+import 'dictionary_filter_panel.dart';
 import 'dictionary_search_field.dart';
 import 'dictionary_word_list.dart';
 import 'dictionary_word_tile.dart';
@@ -18,6 +19,15 @@ class DictionaryMenu extends StatefulWidget {
 
 class _DictionaryMenuState extends State<DictionaryMenu> {
   final _searchController = TextEditingController();
+  final _filter = DictionaryFilter();
+
+  void _reset() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _searchController.clear();
+      _filter.reset();
+    });
+  }
 
   @override
   void dispose() {
@@ -28,7 +38,8 @@ class _DictionaryMenuState extends State<DictionaryMenu> {
   @override
   Widget build(BuildContext context) {
     final query = _searchController.text.trim();
-    final matches = searchWords(widget.words, query);
+    final matches = _filter.apply(widget.words, query);
+    final showResults = query.isNotEmpty || _filter.isActive;
 
     return _DictionaryMenuPage(
       title: 'Словарь HSK 2.0',
@@ -37,20 +48,38 @@ class _DictionaryMenuState extends State<DictionaryMenu> {
           controller: _searchController,
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
-        if (query.isEmpty)
+        DictionaryFilterPanel(
+          filter: _filter,
+          showLevels: true,
+          canReset: _searchController.text.isNotEmpty || _filter.isActive,
+          onChanged: () => setState(() {}),
+          onReset: _reset,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            showResults
+                ? 'Найдено слов: ${matches.length}'
+                : 'Всего слов: ${widget.words.length}',
+          ),
+        ),
+        if (!showResults)
           for (final level in [1, 2, 3])
             _DictionaryMenuTile(
               label: 'HSK $level',
               onTap: () => _openLevel(level),
             ),
-        if (query.isNotEmpty && matches.isEmpty)
+        if (showResults && matches.isEmpty)
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text('Ничего не найдено', textAlign: TextAlign.center),
           ),
-        for (final word in matches)
-          DictionaryWordTile(word: word, onTap: () => _openWord(word)),
+        if (showResults)
+          for (var index = 0; index < matches.length; index++)
+            DictionaryWordTile(
+              word: matches[index],
+              onTap: () => _openWord(matches, index),
+            ),
       ],
     );
   }
@@ -67,10 +96,12 @@ class _DictionaryMenuState extends State<DictionaryMenu> {
     );
   }
 
-  void _openWord(Word word) {
+  void _openWord(List<Word> words, int index) {
     FocusScope.of(context).unfocus();
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => DictionaryScreen(words: [word])),
+      MaterialPageRoute(
+        builder: (_) => DictionaryScreen(words: words, initialWordIndex: index),
+      ),
     );
   }
 }
@@ -87,6 +118,15 @@ class _WordCategoryMenu extends StatefulWidget {
 
 class _WordCategoryMenuState extends State<_WordCategoryMenu> {
   final _searchController = TextEditingController();
+  final _filter = DictionaryFilter();
+
+  void _reset() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _searchController.clear();
+      _filter.reset();
+    });
+  }
 
   @override
   void dispose() {
@@ -97,7 +137,8 @@ class _WordCategoryMenuState extends State<_WordCategoryMenu> {
   @override
   Widget build(BuildContext context) {
     final query = _searchController.text.trim();
-    final matches = searchWords(widget.words, query);
+    final matches = _filter.apply(widget.words, query);
+    final showResults = query.isNotEmpty || _filter.isActive;
 
     return _DictionaryMenuPage(
       title: 'Словарь · HSK ${widget.level}',
@@ -106,8 +147,21 @@ class _WordCategoryMenuState extends State<_WordCategoryMenu> {
           controller: _searchController,
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
-        if (query.isEmpty) ...[
+        DictionaryFilterPanel(
+          filter: _filter,
+          canReset: _searchController.text.isNotEmpty || _filter.isActive,
+          onChanged: () => setState(() {}),
+          onReset: _reset,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            showResults
+                ? 'Найдено слов: ${matches.length}'
+                : 'Всего слов: ${widget.words.length}',
+          ),
+        ),
+        if (!showResults) ...[
           _categoryTile(context, 'Все слова', widget.words),
           for (final category in WordCategory.values)
             _categoryTile(
@@ -118,27 +172,28 @@ class _WordCategoryMenuState extends State<_WordCategoryMenu> {
                   .toList(),
             ),
         ],
-        if (query.isNotEmpty && matches.isEmpty)
+        if (showResults && matches.isEmpty)
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text('Ничего не найдено', textAlign: TextAlign.center),
           ),
-        for (var index = 0; index < matches.length; index++)
-          DictionaryWordTile(
-            word: matches[index],
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => DictionaryScreen(
-                    title: 'Словарь · HSK ${widget.level}',
-                    words: matches,
-                    initialWordIndex: index,
+        if (showResults)
+          for (var index = 0; index < matches.length; index++)
+            DictionaryWordTile(
+              word: matches[index],
+              onTap: () {
+                FocusScope.of(context).unfocus();
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => DictionaryScreen(
+                      title: 'Словарь · HSK ${widget.level}',
+                      words: matches,
+                      initialWordIndex: index,
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
+                );
+              },
+            ),
       ],
     );
   }

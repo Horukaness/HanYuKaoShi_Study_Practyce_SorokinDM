@@ -1,11 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import 'dictionary/local_word_repository.dart';
 import 'main_menu.dart';
+import 'storage/app_database.dart';
 
-void main() => runApp(const HanYuKaoShiApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const HanYuKaoShiApp());
+}
 
-class HanYuKaoShiApp extends StatelessWidget {
+class HanYuKaoShiApp extends StatefulWidget {
   const HanYuKaoShiApp({super.key});
+
+  @override
+  State<HanYuKaoShiApp> createState() => _HanYuKaoShiAppState();
+}
+
+class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
+  final _database = AppDatabase();
+  late final _wordRepository = LocalWordRepository(_database);
+
+  @override
+  void dispose() {
+    unawaited(_database.close());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +36,7 @@ class HanYuKaoShiApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF98372A)),
       ),
-      home: const MainMenu(),
+      home: MainMenu(wordRepository: _wordRepository),
     );
   }
 }

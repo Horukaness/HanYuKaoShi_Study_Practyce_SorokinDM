@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'dictionary/dictionary_menu.dart';
-import 'dictionary/local_words.dart';
+import 'dictionary/dictionary_page.dart';
+import 'dictionary/word_repository.dart';
 
 class MainMenu extends StatefulWidget {
-  const MainMenu({super.key});
+  const MainMenu({super.key, required this.wordRepository});
+
+  final WordRepository wordRepository;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -28,7 +30,8 @@ class _MainMenuState extends State<MainMenu> {
               key: _homeNavigator,
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
                 settings: settings,
-                builder: (_) => const _HomeScreen(),
+                builder: (_) =>
+                    _HomeScreen(wordRepository: widget.wordRepository),
               ),
             ),
           ),
@@ -65,7 +68,9 @@ class _MainMenuState extends State<MainMenu> {
 }
 
 class _HomeScreen extends StatelessWidget {
-  const _HomeScreen();
+  const _HomeScreen({required this.wordRepository});
+
+  final WordRepository wordRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +97,8 @@ class _HomeScreen extends StatelessWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(
-                        builder: (_) => const DictionaryMenu(words: localWords),
+                        builder: (_) =>
+                            DictionaryPage(repository: wordRepository),
                       ),
                     ),
                   ),

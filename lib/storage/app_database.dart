@@ -1,0 +1,80 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+
+part 'app_database.g.dart';
+
+@DataClassName('WordRow')
+class Words extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get hanzi => text().withLength(min: 1)();
+  TextColumn get pinyin => text().withLength(min: 1)();
+  TextColumn get translation => text().withLength(min: 1)();
+  IntColumn get hskLevel => integer()();
+  IntColumn get position => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (hsk_level BETWEEN 1 AND 3)',
+    'CHECK (position >= 0)',
+  ];
+}
+
+@DataClassName('WordCategoryRow')
+class WordCategories extends Table {
+  TextColumn get wordId =>
+      text().references(Words, #id, onDelete: KeyAction.cascade)();
+  TextColumn get categoryCode => text().withLength(min: 1)();
+
+  @override
+  Set<Column> get primaryKey => {wordId, categoryCode};
+}
+
+@DataClassName('WordExampleRow')
+class WordExamples extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get wordId =>
+      text().references(Words, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get hanzi => text().withLength(min: 1)();
+  TextColumn get pinyin => text().withLength(min: 1)();
+  TextColumn get translation => text().withLength(min: 1)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {wordId, position},
+  ];
+
+  @override
+  List<String> get customConstraints => ['CHECK (position >= 0)'];
+}
+
+@DriftDatabase(tables: [Words, WordCategories, WordExamples])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor])
+    : super(
+        executor ??
+            driftDatabase(
+              name: 'hanyu',
+              native: const DriftNativeOptions(
+                databaseDirectory: getApplicationSupportDirectory,
+              ),
+            ),
+      );
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}

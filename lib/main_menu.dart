@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'dictionary/dictionary_page.dart';
 import 'dictionary/word_repository.dart';
+import 'lessons/exercise_result_repository.dart';
+import 'lessons/lesson_catalog.dart';
 
 class MainMenu extends StatefulWidget {
-  const MainMenu({super.key, required this.wordRepository});
+  const MainMenu({
+    super.key,
+    required this.wordRepository,
+    required this.resultRepository,
+  });
 
   final WordRepository wordRepository;
+  final ExerciseResultRepository resultRepository;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -14,6 +21,7 @@ class MainMenu extends StatefulWidget {
 
 class _MainMenuState extends State<MainMenu> {
   final _homeNavigator = GlobalKey<NavigatorState>();
+  final _lessonNavigator = GlobalKey<NavigatorState>();
   int _selectedTab = 0;
 
   @override
@@ -30,18 +38,33 @@ class _MainMenuState extends State<MainMenu> {
               key: _homeNavigator,
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
                 settings: settings,
-                builder: (_) =>
-                    _HomeScreen(wordRepository: widget.wordRepository),
+                builder: (_) => _HomeScreen(
+                  wordRepository: widget.wordRepository,
+                  resultRepository: widget.resultRepository,
+                ),
+              ),
+            ),
+          ),
+          NavigatorPopHandler<Object?>(
+            enabled: _selectedTab == 1,
+            onPopWithResult: (result) =>
+                _lessonNavigator.currentState!.pop(result),
+            child: Navigator(
+              key: _lessonNavigator,
+              onGenerateRoute: (settings) => MaterialPageRoute<void>(
+                settings: settings,
+                builder: (_) => LessonCatalog(
+                  wordRepository: widget.wordRepository,
+                  resultRepository: widget.resultRepository,
+                ),
               ),
             ),
           ),
           Scaffold(
-            appBar: AppBar(title: const Text('Уроки')),
-            body: const Center(child: Text('Уроки пока недоступны')),
-          ),
-          Scaffold(
             appBar: AppBar(title: const Text('Профиль')),
-            body: const Center(child: Text('Результатов обучения пока нет')),
+            body: const Center(
+              child: Text('Результаты упражнений доступны в уроках'),
+            ),
           ),
         ],
       ),
@@ -68,9 +91,13 @@ class _MainMenuState extends State<MainMenu> {
 }
 
 class _HomeScreen extends StatelessWidget {
-  const _HomeScreen({required this.wordRepository});
+  const _HomeScreen({
+    required this.wordRepository,
+    required this.resultRepository,
+  });
 
   final WordRepository wordRepository;
+  final ExerciseResultRepository resultRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +126,22 @@ class _HomeScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (_) =>
                             DictionaryPage(repository: wordRepository),
+                      ),
+                    ),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.school_outlined),
+                    title: const Text('Уроки'),
+                    subtitle: const Text('Теория и упражнения HSK 1–3'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => LessonCatalog(
+                          wordRepository: wordRepository,
+                          resultRepository: resultRepository,
+                        ),
                       ),
                     ),
                   ),

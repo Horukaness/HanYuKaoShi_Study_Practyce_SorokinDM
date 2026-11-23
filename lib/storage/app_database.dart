@@ -55,7 +55,21 @@ class WordExamples extends Table {
   List<String> get customConstraints => ['CHECK (position >= 0)'];
 }
 
-@DriftDatabase(tables: [Words, WordCategories, WordExamples])
+@DataClassName('ExerciseResultRow')
+class ExerciseResults extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get lessonId => text().withLength(min: 1)();
+  TextColumn get exerciseId => text().withLength(min: 1)();
+  TextColumn get contentVersion => text().withLength(min: 1)();
+  TextColumn get selectedAnswer => text().withLength(min: 1)();
+  TextColumn get correctAnswer => text().withLength(min: 1)();
+  DateTimeColumn get completedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Words, WordCategories, WordExamples, ExerciseResults])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(
@@ -69,10 +83,13 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(exerciseResults);
+    },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

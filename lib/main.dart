@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'dictionary/local_word_repository.dart';
+import 'lessons/local_exercise_result_repository.dart';
 import 'main_menu.dart';
 import 'storage/app_database.dart';
 
@@ -21,6 +22,7 @@ class HanYuKaoShiApp extends StatefulWidget {
 class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   final _database = AppDatabase();
   late final _wordRepository = LocalWordRepository(_database);
+  late final _resultRepository = LocalExerciseResultRepository(_database);
 
   @override
   void dispose() {
@@ -36,7 +38,10 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF98372A)),
       ),
-      home: MainMenu(wordRepository: _wordRepository),
+      home: MainMenu(
+        wordRepository: _wordRepository,
+        resultRepository: _resultRepository,
+      ),
     );
   }
 }

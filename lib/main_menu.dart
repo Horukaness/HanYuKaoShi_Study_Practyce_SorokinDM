@@ -4,6 +4,7 @@ import 'dictionary/dictionary_page.dart';
 import 'dictionary/word_repository.dart';
 import 'lessons/exercise_result_repository.dart';
 import 'lessons/lesson_catalog.dart';
+import 'profile/learning_profile_screen.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
@@ -22,6 +23,7 @@ class MainMenu extends StatefulWidget {
 class _MainMenuState extends State<MainMenu> {
   final _homeNavigator = GlobalKey<NavigatorState>();
   final _lessonNavigator = GlobalKey<NavigatorState>();
+  final _profileNavigator = GlobalKey<NavigatorState>();
   int _selectedTab = 0;
 
   @override
@@ -60,10 +62,17 @@ class _MainMenuState extends State<MainMenu> {
               ),
             ),
           ),
-          Scaffold(
-            appBar: AppBar(title: const Text('Профиль')),
-            body: const Center(
-              child: Text('Результаты упражнений доступны в уроках'),
+          NavigatorPopHandler<Object?>(
+            enabled: _selectedTab == 2,
+            onPopWithResult: (result) =>
+                _profileNavigator.currentState!.pop(result),
+            child: Navigator(
+              key: _profileNavigator,
+              onGenerateRoute: (settings) => MaterialPageRoute<void>(
+                settings: settings,
+                builder: (_) =>
+                    LearningProfileScreen(repository: widget.resultRepository),
+              ),
             ),
           ),
         ],

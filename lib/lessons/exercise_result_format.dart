@@ -1,0 +1,14 @@
+import 'local_lessons.dart';
+
+String lessonTitleFor(String id) {
+  for (final lesson in localLessons) {
+    if (lesson.id == id) return lesson.title;
+  }
+  return 'Урок $id';
+}
+
+String formatAttemptDate(DateTime value) {
+  final date = value.toLocal();
+  String pad(int number) => number.toString().padLeft(2, '0');
+  return '${pad(date.day)}.${pad(date.month)}.${date.year} ${pad(date.hour)}:${pad(date.minute)}';
+}

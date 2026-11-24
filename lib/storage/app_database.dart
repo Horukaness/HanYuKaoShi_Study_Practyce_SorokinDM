@@ -64,6 +64,11 @@ class ExerciseResults extends Table {
   TextColumn get selectedAnswer => text().withLength(min: 1)();
   TextColumn get correctAnswer => text().withLength(min: 1)();
   DateTimeColumn get completedAt => dateTime()();
+  TextColumn get exerciseType =>
+      text().withDefault(const Constant('fillBlank'))();
+  IntColumn get correctCount => integer().withDefault(const Constant(0))();
+  IntColumn get questionCount => integer().withDefault(const Constant(1))();
+  TextColumn get answersJson => text().withDefault(const Constant('[]'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -83,12 +88,25 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
-      if (from < 2) await migrator.createTable(exerciseResults);
+      if (from < 2) {
+        await migrator.createTable(exerciseResults);
+      } else if (from < 3) {
+        await migrator.addColumn(exerciseResults, exerciseResults.exerciseType);
+        await migrator.addColumn(exerciseResults, exerciseResults.correctCount);
+        await migrator.addColumn(
+          exerciseResults,
+          exerciseResults.questionCount,
+        );
+        await migrator.addColumn(exerciseResults, exerciseResults.answersJson);
+        await customStatement(
+          'UPDATE exercise_results SET correct_count = CASE WHEN selected_answer = correct_answer THEN 1 ELSE 0 END',
+        );
+      }
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');

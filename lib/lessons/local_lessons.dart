@@ -1,5 +1,8 @@
 import 'fill_blank_exercise.dart';
 import 'lesson.dart';
+import 'matching_exercise.dart';
+import 'pinyin_writing_exercise.dart';
+import 'sentence_order_exercise.dart';
 
 const localLessons = [
   Lesson(
@@ -19,6 +22,28 @@ const localLessons = [
       options: ['学习', '谢谢', '睡觉'],
       correctAnswer: '谢谢',
       explanation: '谢谢 означает «спасибо», а 你的帮助 — «твоя помощь».',
+    ),
+    matchingExercise: MatchingExercise(
+      id: 'hsk2-task-0004',
+      questions: [
+        MatchingQuestion(
+          text: '你想喝什么？',
+          correctAnswer: '我想喝水，谢谢。',
+          explanation: '什么 спрашивает, что именно человек хочет выпить.',
+        ),
+        MatchingQuestion(
+          text: '这是谁的书？',
+          correctAnswer: '是我的，谢谢。',
+          explanation: '谁的 означает «чей». Ответ 是我的 означает «моя».',
+        ),
+        MatchingQuestion(
+          text: '你叫什么名字？',
+          correctAnswer: '我叫小明。',
+          explanation:
+              'Вопрос касается имени. 我叫小明 означает «меня зовут Сяомин».',
+        ),
+      ],
+      answerOptions: ['我叫小明。', '是我的，谢谢。', '我想喝水，谢谢。'],
     ),
   ),
   Lesson(
@@ -58,6 +83,20 @@ const localLessons = [
       correctAnswer: '终于',
       explanation:
           '终于 означает «наконец» и подчёркивает долгожданный результат.',
+    ),
+    sentenceOrderExercise: SentenceOrderExercise(
+      id: 'hsk2-task-0005',
+      prompt: 'Составьте предложение «Дождь наконец прекратился». Начните с подлежащего.',
+      options: ['终于', '了', '雨', '停'],
+      correctOrder: ['雨', '终于', '停', '了'],
+      explanation: '雨 — подлежащее, 终于 ставится перед глаголом 停, а 了 отмечает изменение ситуации.',
+    ),
+    pinyinWritingExercise: PinyinWritingExercise(
+      id: 'hsk2-task-0006',
+      sentence: '雨终于___了。',
+      pinyin: 'tíng',
+      correctAnswer: '停',
+      explanation: '停 (tíng) означает «остановиться» или «прекратиться». Здесь речь о дожде.',
     ),
   ),
 ];

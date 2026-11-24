@@ -4,6 +4,7 @@ import '../dictionary/word_repository.dart';
 import 'exercise_result_repository.dart';
 import 'lesson_screen.dart';
 import 'local_lessons.dart';
+import 'lesson_progress.dart';
 
 class LessonCatalog extends StatefulWidget {
   const LessonCatalog({
@@ -21,9 +22,26 @@ class LessonCatalog extends StatefulWidget {
 
 class _LessonCatalogState extends State<LessonCatalog> {
   int _hskLevel = 1;
+  late Stream<List<CompletedExercise>> _completedExercises;
+
+  @override
+  void initState() {
+    super.initState();
+    _completedExercises = widget.resultRepository.watchCompletedExercises();
+  }
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<List<CompletedExercise>>(
+      stream: _completedExercises,
+      builder: _buildCatalog,
+    );
+  }
+
+  Widget _buildCatalog(
+    BuildContext context,
+    AsyncSnapshot<List<CompletedExercise>> snapshot,
+  ) {
     final lessons = localLessons.where(
       (lesson) => lesson.hskLevel == _hskLevel,
     );
@@ -50,13 +68,49 @@ class _LessonCatalogState extends State<LessonCatalog> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                if (snapshot.hasError) ...[
+                  const Text('Не удалось загрузить прогресс'),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _completedExercises = widget.resultRepository
+                            .watchCompletedExercises();
+                      });
+                    },
+                    child: const Text('Повторить загрузку прогресса'),
+                  ),
+                ] else if (!snapshot.hasData)
+                  const LinearProgressIndicator(
+                    semanticsLabel: 'Загрузка прогресса',
+                  ),
                 for (final lesson in lessons)
                   Card(
                     child: ListTile(
                       title: Text(lesson.title),
-                      subtitle: Text(
-                        'HSK ${lesson.hskLevel} · Теория и упражнение',
-                      ),
+                      subtitle: snapshot.hasData && !snapshot.hasError
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Выполнено верно: ${LessonProgress.forLesson(lesson, snapshot.data!).completed} из ${lesson.exerciseIds.length} упражнений',
+                                ),
+                                LinearProgressIndicator(
+                                  value: LessonProgress.forLesson(
+                                    lesson,
+                                    snapshot.data!,
+                                  ).fraction,
+                                  semanticsLabel: 'Прогресс урока',
+                                ),
+                                if (LessonProgress.forLesson(
+                                  lesson,
+                                  snapshot.data!,
+                                ).isComplete)
+                                  const Text('Урок пройден'),
+                              ],
+                            )
+                          : Text(
+                              'HSK ${lesson.hskLevel} · Теория и упражнения',
+                            ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push<void>(
                         MaterialPageRoute(

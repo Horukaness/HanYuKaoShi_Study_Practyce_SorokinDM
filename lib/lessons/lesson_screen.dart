@@ -6,8 +6,12 @@ import '../dictionary/word.dart';
 import '../dictionary/word_repository.dart';
 import 'exercise_result.dart';
 import 'exercise_result_repository.dart';
+import 'exercise_result_tile.dart';
 import 'fill_blank_exercise_screen.dart';
 import 'lesson.dart';
+import 'matching_exercise_screen.dart';
+import 'sentence_order_exercise_screen.dart';
+import 'pinyin_writing_exercise_screen.dart';
 
 class LessonScreen extends StatefulWidget {
   const LessonScreen({
@@ -110,6 +114,42 @@ class _LessonScreenState extends State<LessonScreen> {
                   ),
                   child: const Text('Начать упражнение'),
                 ),
+                if (widget.lesson.matchingExercise != null)
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => MatchingExerciseScreen(
+                          lesson: widget.lesson,
+                          resultRepository: widget.resultRepository,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Сопоставить вопросы и ответы'),
+                  ),
+                if (widget.lesson.sentenceOrderExercise != null)
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => SentenceOrderExerciseScreen(
+                          lesson: widget.lesson,
+                          resultRepository: widget.resultRepository,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Собрать предложение'),
+                  ),
+                if (widget.lesson.pinyinWritingExercise != null)
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => PinyinWritingExerciseScreen(
+                          lesson: widget.lesson,
+                          resultRepository: widget.resultRepository,
+                        ),
+                      ),
+                    ),
+                    child: const Text('Написать иероглиф по пиньиню'),
+                  ),
                 const SizedBox(height: 24),
                 Text('Последние попытки', style: textTheme.titleMedium),
                 StreamBuilder<List<ExerciseResult>>(
@@ -140,20 +180,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     return Column(
                       children: [
                         for (final result in snapshot.data!)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(
-                              result.isCorrect
-                                  ? Icons.check_circle_outline
-                                  : Icons.cancel_outlined,
-                            ),
-                            title: Text(
-                              'Правильных ответов: ${result.correctAnswers} из 1',
-                            ),
-                            subtitle: Text(
-                              '${_formatDate(result.completedAt)} · Ответ: ${result.selectedAnswer}',
-                            ),
-                          ),
+                          ExerciseResultTile(result: result),
                       ],
                     );
                   },
@@ -164,11 +191,5 @@ class _LessonScreenState extends State<LessonScreen> {
         ),
       ),
     );
-  }
-
-  String _formatDate(DateTime value) {
-    final date = value.toLocal();
-    String pad(int number) => number.toString().padLeft(2, '0');
-    return '${pad(date.day)}.${pad(date.month)}.${date.year} ${pad(date.hour)}:${pad(date.minute)}';
   }
 }

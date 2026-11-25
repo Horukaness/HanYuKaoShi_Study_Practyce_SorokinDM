@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'word.dart';
+import '../srs/add_to_review_button.dart';
+import '../srs/srs_scope.dart';
 
 class DictionaryScreen extends StatefulWidget {
   const DictionaryScreen({
@@ -106,6 +108,8 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        AddToReviewButton(wordId: word.id, repository: SrsScope.of(context)),
         if (word.examples.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text('Примеры предложений', style: theme.textTheme.titleMedium),

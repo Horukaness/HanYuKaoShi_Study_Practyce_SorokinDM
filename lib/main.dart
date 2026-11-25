@@ -6,6 +6,8 @@ import 'dictionary/local_word_repository.dart';
 import 'lessons/local_exercise_result_repository.dart';
 import 'main_menu.dart';
 import 'storage/app_database.dart';
+import 'srs/local_srs_repository.dart';
+import 'srs/srs_scope.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +25,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   final _database = AppDatabase();
   late final _wordRepository = LocalWordRepository(_database);
   late final _resultRepository = LocalExerciseResultRepository(_database);
+  late final _srsRepository = LocalSrsRepository(_database);
 
   @override
   void dispose() {
@@ -32,15 +35,18 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '汉语考试 (HanYuKaoShi)-Тренажёр',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF98372A)),
-      ),
-      home: MainMenu(
-        wordRepository: _wordRepository,
-        resultRepository: _resultRepository,
+    return SrsScope(
+      repository: _srsRepository,
+      child: MaterialApp(
+        title: '汉语考试 (HanYuKaoShi)-Тренажёр',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF98372A)),
+        ),
+        home: MainMenu(
+          wordRepository: _wordRepository,
+          resultRepository: _resultRepository,
+        ),
       ),
     );
   }

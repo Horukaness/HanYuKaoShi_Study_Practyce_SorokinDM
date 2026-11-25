@@ -74,7 +74,53 @@ class ExerciseResults extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Words, WordCategories, WordExamples, ExerciseResults])
+@DataClassName('SrsCardRow')
+class SrsCards extends Table {
+  TextColumn get wordId =>
+      text().references(Words, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get dueAt => dateTime()();
+  RealColumn get intervalDays => real().withDefault(const Constant(0.0))();
+  RealColumn get easeFactor => real().withDefault(const Constant(2.5))();
+  IntColumn get successfulReviews => integer().withDefault(const Constant(0))();
+  IntColumn get reviewCount => integer().withDefault(const Constant(0))();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastReviewedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {wordId};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (interval_days >= 0)',
+    'CHECK (ease_factor >= 1.3)',
+    'CHECK (successful_reviews >= 0 AND review_count >= successful_reviews AND revision >= 0)',
+  ];
+}
+
+@DataClassName('SrsReviewRow')
+class SrsReviews extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get wordId =>
+      text().references(SrsCards, #wordId, onDelete: KeyAction.cascade)();
+  TextColumn get rating => text().withLength(min: 1)();
+  IntColumn get previousRevision => integer()();
+  DateTimeColumn get reviewedAt => dateTime()();
+  DateTimeColumn get nextReviewAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(
+  tables: [
+    Words,
+    WordCategories,
+    WordExamples,
+    ExerciseResults,
+    SrsCards,
+    SrsReviews,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(
@@ -88,7 +134,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +152,10 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           'UPDATE exercise_results SET correct_count = CASE WHEN selected_answer = correct_answer THEN 1 ELSE 0 END',
         );
+      }
+      if (from < 4) {
+        await migrator.createTable(srsCards);
+        await migrator.createTable(srsReviews);
       }
     },
     beforeOpen: (_) async {

@@ -5,6 +5,8 @@ import 'dictionary/word_repository.dart';
 import 'lessons/exercise_result_repository.dart';
 import 'lessons/lesson_catalog.dart';
 import 'profile/learning_profile_screen.dart';
+import 'srs/srs_queue_screen.dart';
+import 'srs/srs_scope.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
@@ -120,6 +122,22 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.repeat),
+                    title: const Text('Повторение слов'),
+                    subtitle: const Text('Очередь SRS'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => SrsQueueScreen(
+                          repository: SrsScope.of(context),
+                          wordRepository: wordRepository,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Text(
                   'HanYuKaoShi',
                   style: Theme.of(context).textTheme.headlineSmall,

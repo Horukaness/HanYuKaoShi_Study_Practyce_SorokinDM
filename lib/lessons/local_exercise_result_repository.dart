@@ -54,14 +54,14 @@ class LocalExerciseResultRepository implements ExerciseResultRepository {
   }
 
   @override
-  Stream<List<ExerciseResult>> watchHistory({int limit = 30}) {
-    if (limit < 1) throw ArgumentError.value(limit, 'limit');
+  Stream<List<ExerciseResult>> watchHistory({int? limit = 30}) {
+    if (limit != null && limit < 1) throw ArgumentError.value(limit, 'limit');
     final query = _database.select(_database.exerciseResults)
       ..orderBy([
         (result) => OrderingTerm.desc(result.completedAt),
         (result) => OrderingTerm.desc(result.rowId),
-      ])
-      ..limit(limit);
+      ]);
+    if (limit != null) query.limit(limit);
     return query.watch().map((rows) => rows.map(_toResult).toList());
   }
 
@@ -69,7 +69,7 @@ class LocalExerciseResultRepository implements ExerciseResultRepository {
   Stream<List<CompletedExercise>> watchCompletedExercises() {
     return _database
         .customSelect(
-          'SELECT DISTINCT lesson_id, exercise_id, content_version FROM exercise_results WHERE correct_count = question_count',
+          "SELECT DISTINCT lesson_id, exercise_id, content_version FROM exercise_results WHERE correct_count = question_count AND exercise_type != 'mistakeReview'",
           readsFrom: {_database.exerciseResults},
         )
         .watch()

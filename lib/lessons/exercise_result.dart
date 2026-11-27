@@ -27,7 +27,7 @@ class ExerciseResult {
       exerciseType: ExerciseType.fillBlank,
       answers: [
         ExerciseAnswer(
-          question: lesson.exercise.completedSentence,
+          question: lesson.exercise.sentence,
           selectedAnswer: answer,
           correctAnswer: lesson.exercise.correctAnswer,
           explanation: lesson.exercise.explanation,

@@ -9,9 +9,16 @@ import 'handwriting_repository.dart';
 import 'ink_stroke.dart';
 
 class CharacterTrainerScreen extends StatefulWidget {
-  const CharacterTrainerScreen({super.key, this.handwritingRepository});
+  const CharacterTrainerScreen({
+    super.key,
+    this.handwritingRepository,
+    this.initialCharacterId,
+    this.onDrawingSaved,
+  });
 
   final HandwritingRepository? handwritingRepository;
+  final String? initialCharacterId;
+  final VoidCallback? onDrawingSaved;
 
   @override
   State<CharacterTrainerScreen> createState() => _CharacterTrainerScreenState();
@@ -37,6 +44,10 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
   @override
   void initState() {
     super.initState();
+    final initial = studyCharacters.indexWhere(
+      (character) => character.id == widget.initialCharacterId,
+    );
+    if (initial >= 0) _selected = initial;
     _strokes = _load(studyCharacters[_selected]);
   }
 
@@ -137,7 +148,10 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
                       key: ValueKey(character.id),
                       strokes: snapshot.data!,
                       ink: _drafts[character.id]!,
-                      onSave: (ink) => _handwriting.save(character.id, ink),
+                      onSave: (ink) async {
+                        await _handwriting.save(character.id, ink);
+                        if (ink.isNotEmpty) widget.onDrawingSaved?.call();
+                      },
                     );
                   },
                 ),

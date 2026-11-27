@@ -1,10 +1,11 @@
 import 'local_lessons.dart';
+import '../practice/local_practice_tasks.dart';
 
 String lessonTitleFor(String id) {
   for (final lesson in localLessons) {
     if (lesson.id == id) return lesson.title;
   }
-  return 'Урок $id';
+  return practiceTaskFor(id)?.title ?? 'Урок $id';
 }
 
 String formatAttemptDate(DateTime value) {

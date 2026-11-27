@@ -11,6 +11,7 @@ import 'characters/character_trainer_screen.dart';
 import 'lessons/lesson_topics_screen.dart';
 import 'profile/study_activity_repository.dart';
 import 'reminders/reminder_controller.dart';
+import 'practice/practice_screen.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
@@ -133,6 +134,25 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.auto_stories_outlined),
+                    title: const Text('Практика'),
+                    subtitle: const Text(
+                      'Аудирование, диалоги и работа над ошибками',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => PracticeScreen(
+                          words: wordRepository,
+                          results: resultRepository,
+                          srs: SrsScope.of(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.category_outlined),

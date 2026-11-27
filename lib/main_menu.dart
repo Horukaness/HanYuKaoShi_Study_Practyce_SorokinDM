@@ -12,6 +12,8 @@ import 'lessons/lesson_topics_screen.dart';
 import 'profile/study_activity_repository.dart';
 import 'reminders/reminder_controller.dart';
 import 'practice/practice_screen.dart';
+import 'diagnostics/diagnostic_repository.dart';
+import 'diagnostics/diagnostic_screen.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
@@ -20,12 +22,14 @@ class MainMenu extends StatefulWidget {
     required this.resultRepository,
     required this.activityRepository,
     required this.reminders,
+    required this.diagnostics,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
   final StudyActivityRepository activityRepository;
   final ReminderController reminders;
+  final DiagnosticRepository diagnostics;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -54,6 +58,7 @@ class _MainMenuState extends State<MainMenu> {
                 builder: (_) => _HomeScreen(
                   wordRepository: widget.wordRepository,
                   resultRepository: widget.resultRepository,
+                  diagnostics: widget.diagnostics,
                 ),
               ),
             ),
@@ -85,6 +90,8 @@ class _MainMenuState extends State<MainMenu> {
                   repository: widget.resultRepository,
                   activityRepository: widget.activityRepository,
                   reminders: widget.reminders,
+                  diagnostics: widget.diagnostics,
+                  words: widget.wordRepository,
                 ),
               ),
             ),
@@ -117,10 +124,12 @@ class _HomeScreen extends StatelessWidget {
   const _HomeScreen({
     required this.wordRepository,
     required this.resultRepository,
+    required this.diagnostics,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
+  final DiagnosticRepository diagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +143,23 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.fact_check_outlined),
+                    title: const Text('Диагностика уровня'),
+                    subtitle: const Text('Определить, с каких уроков начать'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => DiagnosticScreen(
+                          repository: diagnostics,
+                          words: wordRepository,
+                          results: resultRepository,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.auto_stories_outlined),

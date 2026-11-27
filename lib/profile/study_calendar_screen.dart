@@ -172,7 +172,7 @@ class _StudyCalendarScreenState extends State<StudyCalendarScreen>
                               date.day == today.day;
                           return Semantics(
                             label:
-                                '$number.${_month.month}.${_month.year}, заданий: ${activity?.exercises ?? 0}, повторений: ${activity?.reviews ?? 0}',
+                                '$number.${_month.month}.${_month.year}, заданий: ${activity?.exercises ?? 0}, повторений: ${activity?.reviews ?? 0}, диагностик: ${activity?.diagnostics ?? 0}',
                             selected: number == _selected.day,
                             child: InkWell(
                               onTap: () => setState(() => _selected = date),
@@ -201,6 +201,8 @@ class _StudyCalendarScreenState extends State<StudyCalendarScreen>
                                           _ActivityDot(color: colors.primary),
                                         if ((activity?.reviews ?? 0) > 0)
                                           _ActivityDot(color: colors.tertiary),
+                                        if ((activity?.diagnostics ?? 0) > 0)
+                                          _ActivityDot(color: colors.secondary),
                                       ],
                                     ),
                                   ],
@@ -213,6 +215,13 @@ class _StudyCalendarScreenState extends State<StudyCalendarScreen>
                       Wrap(
                         spacing: 16,
                         children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _ActivityDot(color: colors.secondary),
+                              const Text('Диагностика'),
+                            ],
+                          ),
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -242,6 +251,7 @@ class _StudyCalendarScreenState extends State<StudyCalendarScreen>
                               ),
                               Text('Попыток заданий: ${selected.exercises}'),
                               Text('Повторений слов: ${selected.reviews}'),
+                              Text('Диагностик: ${selected.diagnostics}'),
                               if (!selected.hasActivity)
                                 const Text(
                                   'Сохранённых занятий за этот день нет',
@@ -251,7 +261,7 @@ class _StudyCalendarScreenState extends State<StudyCalendarScreen>
                         ),
                       ),
                       const Text(
-                        'Календарь учитывает сохранённые ответы на задания и оценки повторения SRS. Даты показаны по времени устройства.',
+                        'Календарь учитывает сохранённые ответы на задания, повторения SRS и завершённые диагностики. Даты показаны по времени устройства.',
                       ),
                     ],
                   ],

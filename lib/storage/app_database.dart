@@ -129,6 +129,25 @@ class ReminderPreferences extends Table {
   ];
 }
 
+@DataClassName('DiagnosticAttemptRow')
+class DiagnosticAttempts extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  DateTimeColumn get completedAt => dateTime()();
+  TextColumn get contentVersion => text().withLength(min: 1)();
+  TextColumn get rubricVersion => text().withLength(min: 1)();
+  IntColumn get recommendedLevel => integer()();
+  IntColumn get correctCount => integer()();
+  IntColumn get questionCount => integer()();
+  TextColumn get responsesJson => text().withLength(min: 1)();
+  @override
+  Set<Column> get primaryKey => {id};
+  @override
+  List<String> get customConstraints => [
+    'CHECK (recommended_level BETWEEN 1 AND 3)',
+    'CHECK (question_count > 0 AND correct_count >= 0 AND correct_count <= question_count)',
+  ];
+}
+
 @DriftDatabase(
   tables: [
     Words,
@@ -138,6 +157,7 @@ class ReminderPreferences extends Table {
     SrsCards,
     SrsReviews,
     ReminderPreferences,
+    DiagnosticAttempts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -153,7 +173,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +198,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await migrator.createTable(reminderPreferences);
+      }
+      if (from < 6) {
+        await migrator.createTable(diagnosticAttempts);
       }
     },
     beforeOpen: (_) async {

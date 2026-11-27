@@ -9,6 +9,10 @@ import 'study_activity_repository.dart';
 import 'study_calendar_screen.dart';
 import '../reminders/reminder_controller.dart';
 import '../reminders/reminder_settings_screen.dart';
+import '../diagnostics/diagnostic_attempt.dart';
+import '../diagnostics/diagnostic_repository.dart';
+import '../diagnostics/diagnostic_screen.dart';
+import '../dictionary/word_repository.dart';
 
 class LearningProfileScreen extends StatefulWidget {
   const LearningProfileScreen({
@@ -16,11 +20,15 @@ class LearningProfileScreen extends StatefulWidget {
     required this.repository,
     required this.activityRepository,
     required this.reminders,
+    required this.diagnostics,
+    required this.words,
   });
 
   final ExerciseResultRepository repository;
   final StudyActivityRepository activityRepository;
   final ReminderController reminders;
+  final DiagnosticRepository diagnostics;
+  final WordRepository words;
 
   @override
   State<LearningProfileScreen> createState() => _LearningProfileScreenState();
@@ -29,18 +37,21 @@ class LearningProfileScreen extends StatefulWidget {
 class _LearningProfileScreenState extends State<LearningProfileScreen> {
   late Stream<LearningStatistics> _statistics;
   late Stream<List<CompletedExercise>> _completedExercises;
+  late Stream<List<DiagnosticAttempt>> _diagnosticHistory;
 
   @override
   void initState() {
     super.initState();
     _statistics = widget.repository.watchStatistics();
     _completedExercises = widget.repository.watchCompletedExercises();
+    _diagnosticHistory = widget.diagnostics.watchHistory(limit: 1);
   }
 
   void _reload() {
     setState(() {
       _statistics = widget.repository.watchStatistics();
       _completedExercises = widget.repository.watchCompletedExercises();
+      _diagnosticHistory = widget.diagnostics.watchHistory(limit: 1);
     });
   }
 
@@ -56,6 +67,34 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                StreamBuilder<List<DiagnosticAttempt>>(
+                  stream: _diagnosticHistory,
+                  builder: (context, snapshot) => Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.fact_check_outlined),
+                      title: const Text('Входная диагностика'),
+                      subtitle: Text(
+                        snapshot.hasError
+                            ? 'Не удалось загрузить рекомендацию'
+                            : !snapshot.hasData
+                            ? 'Загрузка рекомендации'
+                            : snapshot.data!.isEmpty
+                            ? 'Выберите стартовый уровень'
+                            : 'Рекомендуемый старт: HSK ${snapshot.data!.first.recommendedLevel}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => DiagnosticScreen(
+                            repository: widget.diagnostics,
+                            words: widget.words,
+                            results: widget.repository,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.calendar_month_outlined),

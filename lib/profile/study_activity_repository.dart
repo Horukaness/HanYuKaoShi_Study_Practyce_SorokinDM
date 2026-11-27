@@ -3,12 +3,18 @@ import 'package:drift/drift.dart';
 import '../storage/app_database.dart';
 
 class StudyDay {
-  const StudyDay({required this.date, this.exercises = 0, this.reviews = 0});
+  const StudyDay({
+    required this.date,
+    this.exercises = 0,
+    this.reviews = 0,
+    this.diagnostics = 0,
+  });
 
   final DateTime date;
   final int exercises;
   final int reviews;
-  bool get hasActivity => exercises + reviews > 0;
+  final int diagnostics;
+  bool get hasActivity => exercises + reviews + diagnostics > 0;
 }
 
 abstract interface class StudyActivityRepository {
@@ -30,14 +36,23 @@ class LocalStudyActivityRepository implements StudyActivityRepository {
          WHERE completed_at >= ? AND completed_at < ?
          UNION ALL
          SELECT reviewed_at AS occurred_at, 1 AS kind FROM srs_reviews
-         WHERE reviewed_at >= ? AND reviewed_at < ?''',
+         WHERE reviewed_at >= ? AND reviewed_at < ?
+         UNION ALL
+         SELECT completed_at AS occurred_at, 2 AS kind FROM diagnostic_attempts
+         WHERE completed_at >= ? AND completed_at < ?''',
           variables: [
             Variable.withInt(start.toUtc().millisecondsSinceEpoch ~/ 1000),
             Variable.withInt(end.toUtc().millisecondsSinceEpoch ~/ 1000),
             Variable.withInt(start.toUtc().millisecondsSinceEpoch ~/ 1000),
             Variable.withInt(end.toUtc().millisecondsSinceEpoch ~/ 1000),
+            Variable.withInt(start.toUtc().millisecondsSinceEpoch ~/ 1000),
+            Variable.withInt(end.toUtc().millisecondsSinceEpoch ~/ 1000),
           ],
-          readsFrom: {_database.exerciseResults, _database.srsReviews},
+          readsFrom: {
+            _database.exerciseResults,
+            _database.srsReviews,
+            _database.diagnosticAttempts,
+          },
         )
         .watch()
         .map((rows) {
@@ -49,6 +64,9 @@ class LocalStudyActivityRepository implements StudyActivityRepository {
             ).toLocal();
             final previous = days[date.day];
             days[date.day] = StudyDay(
+              diagnostics:
+                  (previous?.diagnostics ?? 0) +
+                  (row.read<int>('kind') == 2 ? 1 : 0),
               date: DateTime(date.year, date.month, date.day),
               exercises:
                   (previous?.exercises ?? 0) +

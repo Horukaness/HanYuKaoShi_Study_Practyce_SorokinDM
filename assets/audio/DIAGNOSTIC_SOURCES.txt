@@ -1,0 +1,28 @@
+HSK 2.0 vocabulary reference:
+Chinese Testing International, HSK vocabulary list (2015).
+https://admin.chinesetest.cn/godownload.do
+https://admin.chinesetest.cn/userfiles/file/HSK/HSK-2015.xlsx
+
+Diagnostic questions, Russian explanations and the recommendation rule are original learning materials. They are not official HSK test questions. The recommendation rule has not been calibrated as a standardized proficiency test.
+
+Additional Mandarin recordings, downloaded 2026-11-27:
+
+nihao.ogg (你好, nǐ hǎo)
+Author: Sjors Provoost.
+License: Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0
+Source: https://commons.wikimedia.org/wiki/File:Zh_n%C7%90_h%C7%8Eo.ogg
+
+feichang.ogg (非常, fēicháng)
+zhongyao.ogg (重要, zhòngyào)
+faxian.ogg (发现, fāxiàn)
+Authors: Wei Gao, Vion Nicolas.
+License: Creative Commons Attribution 2.0 France.
+https://creativecommons.org/licenses/by/2.0/fr/deed.en
+Sources:
+https://commons.wikimedia.org/wiki/File:Zh-f%C4%93ich%C3%A1ng.ogg
+https://commons.wikimedia.org/wiki/File:Zh-zh%C3%B2ngy%C3%A0o.ogg
+https://commons.wikimedia.org/wiki/File:Zh-f%C4%81xi%C3%A0n.ogg
+
+Recordings are unmodified; local filenames have been renamed.
+For the existing xiexie.ogg and danshi.ogg recordings see SOURCES.txt.

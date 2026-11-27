@@ -13,11 +13,13 @@ class LessonCatalog extends StatefulWidget {
     required this.wordRepository,
     required this.resultRepository,
     this.topic,
+    this.initialLevel = 1,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
   final String? topic;
+  final int initialLevel;
 
   @override
   State<LessonCatalog> createState() => _LessonCatalogState();
@@ -30,6 +32,7 @@ class _LessonCatalogState extends State<LessonCatalog> {
   @override
   void initState() {
     super.initState();
+    _hskLevel = widget.initialLevel;
     if (widget.topic != null) {
       _hskLevel = localLessons
           .firstWhere((lesson) => lesson.topic == widget.topic)

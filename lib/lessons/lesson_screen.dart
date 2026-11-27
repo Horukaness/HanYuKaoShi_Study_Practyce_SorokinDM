@@ -60,48 +60,50 @@ class _LessonScreenState extends State<LessonScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(paragraph, style: textTheme.bodyLarge),
                   ),
-                Text('Слова урока', style: textTheme.titleMedium),
-                FutureBuilder<List<Word>>(
-                  future: _words,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final words = [
-                      for (final id in widget.lesson.wordIds)
-                        ...?snapshot.data?.where((word) => word.id == id),
-                    ];
-                    return Column(
-                      children: [
-                        for (var index = 0; index < words.length; index++)
-                          DictionaryWordTile(
-                            word: words[index],
-                            onTap: () => Navigator.of(context).push<void>(
-                              MaterialPageRoute(
-                                builder: (_) => DictionaryScreen(
-                                  title: 'Слова урока',
-                                  words: words,
-                                  initialWordIndex: index,
+                if (widget.lesson.wordIds.isNotEmpty) ...[
+                  Text('Слова урока', style: textTheme.titleMedium),
+                  FutureBuilder<List<Word>>(
+                    future: _words,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final words = [
+                        for (final id in widget.lesson.wordIds)
+                          ...?snapshot.data?.where((word) => word.id == id),
+                      ];
+                      return Column(
+                        children: [
+                          for (var index = 0; index < words.length; index++)
+                            DictionaryWordTile(
+                              word: words[index],
+                              onTap: () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => DictionaryScreen(
+                                    title: 'Слова урока',
+                                    words: words,
+                                    initialWordIndex: index,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        if (snapshot.hasError ||
-                            words.length != widget.lesson.wordIds.length) ...[
-                          const Text('Не удалось загрузить все слова урока'),
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                _words = widget.wordRepository.getWords();
-                              });
-                            },
-                            child: const Text('Повторить загрузку'),
-                          ),
+                          if (snapshot.hasError ||
+                              words.length != widget.lesson.wordIds.length) ...[
+                            const Text('Не удалось загрузить все слова урока'),
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  _words = widget.wordRepository.getWords();
+                                });
+                              },
+                              child: const Text('Повторить загрузку'),
+                            ),
+                          ],
                         ],
-                      ],
-                    );
-                  },
-                ),
+                      );
+                    },
+                  ),
+                ],
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => Navigator.of(context).push<void>(

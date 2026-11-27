@@ -1,0 +1,10 @@
+Stroke data: https://github.com/chanind/hanzi-writer-data
+Upstream data: https://github.com/skishore/makemeahanzi
+Downloaded: 2026-11-26
+The six JSON files are unmodified copies of upstream character data.
+Copyright (C) 1999 Arphic Technology Co., Ltd.
+Redistributed under ARPHIC Public License; see ARPHICPL.TXT.
+The application draws stroke medians from the bundled data.
+
+Thematic lessons and Russian explanations are original practice materials.
+They are not official HSK examination questions or textbook excerpts.

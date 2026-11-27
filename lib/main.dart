@@ -8,6 +8,11 @@ import 'main_menu.dart';
 import 'storage/app_database.dart';
 import 'srs/local_srs_repository.dart';
 import 'srs/srs_scope.dart';
+import 'srs/srs_queue_screen.dart';
+import 'profile/study_activity_repository.dart';
+import 'reminders/reminder_repository.dart';
+import 'reminders/reminder_controller.dart';
+import 'reminders/notification_gateway.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,9 +31,37 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   late final _wordRepository = LocalWordRepository(_database);
   late final _resultRepository = LocalExerciseResultRepository(_database);
   late final _srsRepository = LocalSrsRepository(_database);
+  late final _activityRepository = LocalStudyActivityRepository(_database);
+  final _navigator = GlobalKey<NavigatorState>();
+  late final _reminders = ReminderController(
+    repository: LocalReminderRepository(_database),
+    notifications: AndroidNotificationGateway(onTap: _openReviews),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_reminders.start());
+  }
+
+  void _openReviews() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navigator.currentState?.push<void>(
+        MaterialPageRoute(
+          builder: (_) => SrsQueueScreen(
+            repository: _srsRepository,
+            wordRepository: _wordRepository,
+          ),
+        ),
+      );
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 
   @override
   void dispose() {
+    _reminders.dispose();
     unawaited(_database.close());
     super.dispose();
   }
@@ -38,6 +71,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
     return SrsScope(
       repository: _srsRepository,
       child: MaterialApp(
+        navigatorKey: _navigator,
         title: '汉语考试 (HanYuKaoShi)-Тренажёр',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
@@ -46,6 +80,8 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
         home: MainMenu(
           wordRepository: _wordRepository,
           resultRepository: _resultRepository,
+          activityRepository: _activityRepository,
+          reminders: _reminders,
         ),
       ),
     );

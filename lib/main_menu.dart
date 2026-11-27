@@ -7,16 +7,24 @@ import 'lessons/lesson_catalog.dart';
 import 'profile/learning_profile_screen.dart';
 import 'srs/srs_queue_screen.dart';
 import 'srs/srs_scope.dart';
+import 'characters/character_trainer_screen.dart';
+import 'lessons/lesson_topics_screen.dart';
+import 'profile/study_activity_repository.dart';
+import 'reminders/reminder_controller.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
     super.key,
     required this.wordRepository,
     required this.resultRepository,
+    required this.activityRepository,
+    required this.reminders,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
+  final StudyActivityRepository activityRepository;
+  final ReminderController reminders;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -72,8 +80,11 @@ class _MainMenuState extends State<MainMenu> {
               key: _profileNavigator,
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
                 settings: settings,
-                builder: (_) =>
-                    LearningProfileScreen(repository: widget.resultRepository),
+                builder: (_) => LearningProfileScreen(
+                  repository: widget.resultRepository,
+                  activityRepository: widget.activityRepository,
+                  reminders: widget.reminders,
+                ),
               ),
             ),
           ),
@@ -122,6 +133,35 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.category_outlined),
+                    title: const Text('Тематические задания'),
+                    subtitle: const Text('Знакомство, еда и учёба'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => LessonTopicsScreen(
+                          wordRepository: wordRepository,
+                          resultRepository: resultRepository,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.draw_outlined),
+                    title: const Text('Иероглифы'),
+                    subtitle: const Text('Порядок черт и практика написания'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const CharacterTrainerScreen(),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.repeat),

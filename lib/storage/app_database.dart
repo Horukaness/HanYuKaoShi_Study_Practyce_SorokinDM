@@ -111,6 +111,24 @@ class SrsReviews extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('ReminderPreferenceRow')
+class ReminderPreferences extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  BoolColumn get enabled => boolean().withDefault(const Constant(false))();
+  IntColumn get hour => integer().withDefault(const Constant(20))();
+  IntColumn get minute => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (id = 1)',
+    'CHECK (hour BETWEEN 0 AND 23)',
+    'CHECK (minute BETWEEN 0 AND 59)',
+  ];
+}
+
 @DriftDatabase(
   tables: [
     Words,
@@ -119,6 +137,7 @@ class SrsReviews extends Table {
     ExerciseResults,
     SrsCards,
     SrsReviews,
+    ReminderPreferences,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -134,7 +153,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -156,6 +175,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await migrator.createTable(srsCards);
         await migrator.createTable(srsReviews);
+      }
+      if (from < 5) {
+        await migrator.createTable(reminderPreferences);
       }
     },
     beforeOpen: (_) async {

@@ -15,6 +15,7 @@ class Lesson {
     this.matchingExercise,
     this.sentenceOrderExercise,
     this.pinyinWritingExercise,
+    this.topic,
   });
 
   final String id;
@@ -27,6 +28,7 @@ class Lesson {
   final MatchingExercise? matchingExercise;
   final SentenceOrderExercise? sentenceOrderExercise;
   final PinyinWritingExercise? pinyinWritingExercise;
+  final String? topic;
 
   List<String> get exerciseIds => [
     exercise.id,

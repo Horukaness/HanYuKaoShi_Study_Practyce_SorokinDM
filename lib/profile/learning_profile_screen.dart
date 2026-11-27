@@ -5,11 +5,22 @@ import '../lessons/exercise_result_repository.dart';
 import '../lessons/learning_statistics.dart';
 import '../lessons/lesson_progress.dart';
 import '../lessons/local_lessons.dart';
+import 'study_activity_repository.dart';
+import 'study_calendar_screen.dart';
+import '../reminders/reminder_controller.dart';
+import '../reminders/reminder_settings_screen.dart';
 
 class LearningProfileScreen extends StatefulWidget {
-  const LearningProfileScreen({super.key, required this.repository});
+  const LearningProfileScreen({
+    super.key,
+    required this.repository,
+    required this.activityRepository,
+    required this.reminders,
+  });
 
   final ExerciseResultRepository repository;
+  final StudyActivityRepository activityRepository;
+  final ReminderController reminders;
 
   @override
   State<LearningProfileScreen> createState() => _LearningProfileScreenState();
@@ -45,6 +56,36 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.calendar_month_outlined),
+                    title: const Text('Календарь занятий'),
+                    subtitle: const Text('Задания и повторения по дням'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => StudyCalendarScreen(
+                          repository: widget.activityRepository,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.notifications_outlined),
+                    title: const Text('Напоминания'),
+                    subtitle: const Text('Время повторения SRS'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => ReminderSettingsScreen(
+                          controller: widget.reminders,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Text(
                   'Статистика занятий',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -73,7 +114,7 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
                             Text(
                               'Точность: ${(statistics.accuracy * 100).round()}%',
                             ),
-                            Text('Дней занятий: ${statistics.studyDays}'),
+                            Text('Дней с заданиями: ${statistics.studyDays}'),
                             if (statistics.attempts == 0)
                               const Text(
                                 'Выполните упражнение, чтобы появились результаты.',

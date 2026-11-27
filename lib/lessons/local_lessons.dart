@@ -3,8 +3,10 @@ import 'lesson.dart';
 import 'matching_exercise.dart';
 import 'pinyin_writing_exercise.dart';
 import 'sentence_order_exercise.dart';
+import 'thematic_lessons.dart';
 
 const localLessons = [
+  ...thematicLessons,
   Lesson(
     id: 'hsk2-lesson-0001',
     contentVersion: 'local-lessons-v1',

@@ -5,16 +5,19 @@ import 'exercise_result_repository.dart';
 import 'lesson_screen.dart';
 import 'local_lessons.dart';
 import 'lesson_progress.dart';
+import 'lesson_topics_screen.dart';
 
 class LessonCatalog extends StatefulWidget {
   const LessonCatalog({
     super.key,
     required this.wordRepository,
     required this.resultRepository,
+    this.topic,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
+  final String? topic;
 
   @override
   State<LessonCatalog> createState() => _LessonCatalogState();
@@ -27,6 +30,11 @@ class _LessonCatalogState extends State<LessonCatalog> {
   @override
   void initState() {
     super.initState();
+    if (widget.topic != null) {
+      _hskLevel = localLessons
+          .firstWhere((lesson) => lesson.topic == widget.topic)
+          .hskLevel;
+    }
     _completedExercises = widget.resultRepository.watchCompletedExercises();
   }
 
@@ -43,10 +51,12 @@ class _LessonCatalogState extends State<LessonCatalog> {
     AsyncSnapshot<List<CompletedExercise>> snapshot,
   ) {
     final lessons = localLessons.where(
-      (lesson) => lesson.hskLevel == _hskLevel,
+      (lesson) =>
+          lesson.hskLevel == _hskLevel &&
+          (widget.topic == null || lesson.topic == widget.topic),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Уроки HSK 2.0')),
+      appBar: AppBar(title: Text(widget.topic ?? 'Уроки HSK 2.0')),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -55,19 +65,43 @@ class _LessonCatalogState extends State<LessonCatalog> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                if (widget.topic == null)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.category_outlined),
+                      title: const Text('Тематические задания'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => LessonTopicsScreen(
+                            wordRepository: widget.wordRepository,
+                            resultRepository: widget.resultRepository,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     for (final level in [1, 2, 3])
-                      ChoiceChip(
-                        label: Text('HSK $level'),
-                        selected: level == _hskLevel,
-                        onSelected: (_) => setState(() => _hskLevel = level),
-                      ),
+                      if (widget.topic == null ||
+                          localLessons.any(
+                            (lesson) =>
+                                lesson.topic == widget.topic &&
+                                lesson.hskLevel == level,
+                          ))
+                        ChoiceChip(
+                          label: Text('HSK $level'),
+                          selected: level == _hskLevel,
+                          onSelected: (_) => setState(() => _hskLevel = level),
+                        ),
                   ],
                 ),
                 const SizedBox(height: 16),
+                if (lessons.isEmpty)
+                  const Text('Для выбранного уровня заданий пока нет'),
                 if (snapshot.hasError) ...[
                   const Text('Не удалось загрузить прогресс'),
                   TextButton(

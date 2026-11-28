@@ -5,6 +5,7 @@ enum ExerciseType {
   pinyinWriting('Ввод иероглифа'),
   listening('Аудирование'),
   dialogue('Мини-диалог'),
+  readingExam('Чтение HSK 1'),
   mistakeReview('Работа над ошибками');
 
   const ExerciseType(this.label);

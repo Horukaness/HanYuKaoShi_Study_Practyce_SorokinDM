@@ -14,6 +14,7 @@ import 'reminders/reminder_controller.dart';
 import 'practice/practice_screen.dart';
 import 'diagnostics/diagnostic_repository.dart';
 import 'diagnostics/diagnostic_screen.dart';
+import 'exams/reading_exam_screen.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
@@ -143,6 +144,22 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.timer_outlined),
+                    title: const Text('HSK 1 · Чтение'),
+                    subtitle: const Text(
+                      '20 заданий с таймером и разбором ответов',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ReadingExamScreen(results: resultRepository),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.fact_check_outlined),

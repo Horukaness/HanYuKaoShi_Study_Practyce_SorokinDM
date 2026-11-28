@@ -69,7 +69,7 @@ class LocalExerciseResultRepository implements ExerciseResultRepository {
   Stream<List<CompletedExercise>> watchCompletedExercises() {
     return _database
         .customSelect(
-          "SELECT DISTINCT lesson_id, exercise_id, content_version FROM exercise_results WHERE correct_count = question_count AND exercise_type != 'mistakeReview'",
+          "SELECT DISTINCT lesson_id, exercise_id, content_version FROM exercise_results WHERE correct_count = question_count AND exercise_type NOT IN ('mistakeReview', 'readingExam')",
           readsFrom: {_database.exerciseResults},
         )
         .watch()

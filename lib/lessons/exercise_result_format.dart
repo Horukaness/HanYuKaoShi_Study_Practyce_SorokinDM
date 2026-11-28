@@ -2,6 +2,7 @@ import 'local_lessons.dart';
 import '../practice/local_practice_tasks.dart';
 
 String lessonTitleFor(String id) {
+  if (id == 'hsk1-reading') return 'HSK 1 · Чтение';
   for (final lesson in localLessons) {
     if (lesson.id == id) return lesson.title;
   }

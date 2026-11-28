@@ -79,7 +79,9 @@ List<MistakeEntry> buildMistakeQueue(List<ExerciseResult> newestFirst) {
   final seen = <(String, String, String, String)>{};
   final entries = <MistakeEntry>[];
   for (final result in newestFirst.where(
-    (result) => result.exerciseType != ExerciseType.mistakeReview,
+    (result) =>
+        result.exerciseType != ExerciseType.mistakeReview &&
+        result.exerciseType != ExerciseType.readingExam,
   )) {
     for (final answer in result.answerDetails) {
       final key = (

@@ -161,6 +161,19 @@ class ReadingDrafts extends Table {
   List<String> get customConstraints => ['CHECK (slot = 1)'];
 }
 
+@DataClassName('DiagnosticDraftRow')
+class DiagnosticDrafts extends Table {
+  IntColumn get slot => integer().withDefault(const Constant(1))();
+  TextColumn get attemptId => text().withLength(min: 1)();
+  TextColumn get sessionJson => text().withLength(min: 1)();
+
+  @override
+  Set<Column> get primaryKey => {slot};
+
+  @override
+  List<String> get customConstraints => ['CHECK (slot = 1)'];
+}
+
 @DriftDatabase(
   tables: [
     Words,
@@ -172,6 +185,7 @@ class ReadingDrafts extends Table {
     ReminderPreferences,
     DiagnosticAttempts,
     ReadingDrafts,
+    DiagnosticDrafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -187,7 +201,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -218,6 +232,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await migrator.createTable(readingDrafts);
+      }
+      if (from < 8) {
+        await migrator.createTable(diagnosticDrafts);
       }
     },
     beforeOpen: (_) async {

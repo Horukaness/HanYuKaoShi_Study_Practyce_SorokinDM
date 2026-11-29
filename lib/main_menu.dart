@@ -15,6 +15,7 @@ import 'practice/practice_screen.dart';
 import 'diagnostics/diagnostic_repository.dart';
 import 'diagnostics/diagnostic_screen.dart';
 import 'exams/reading_exam_screen.dart';
+import 'exams/reading_draft_repository.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({
@@ -24,6 +25,7 @@ class MainMenu extends StatefulWidget {
     required this.activityRepository,
     required this.reminders,
     required this.diagnostics,
+    required this.readingDrafts,
   });
 
   final WordRepository wordRepository;
@@ -31,6 +33,7 @@ class MainMenu extends StatefulWidget {
   final StudyActivityRepository activityRepository;
   final ReminderController reminders;
   final DiagnosticRepository diagnostics;
+  final ReadingDraftRepository readingDrafts;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -60,6 +63,7 @@ class _MainMenuState extends State<MainMenu> {
                   wordRepository: widget.wordRepository,
                   resultRepository: widget.resultRepository,
                   diagnostics: widget.diagnostics,
+                  readingDrafts: widget.readingDrafts,
                 ),
               ),
             ),
@@ -126,11 +130,13 @@ class _HomeScreen extends StatelessWidget {
     required this.wordRepository,
     required this.resultRepository,
     required this.diagnostics,
+    required this.readingDrafts,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
   final DiagnosticRepository diagnostics;
+  final ReadingDraftRepository readingDrafts;
 
   @override
   Widget build(BuildContext context) {
@@ -154,8 +160,10 @@ class _HomeScreen extends StatelessWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(
-                        builder: (_) =>
-                            ReadingExamScreen(results: resultRepository),
+                        builder: (_) => ReadingExamScreen(
+                          results: resultRepository,
+                          drafts: readingDrafts,
+                        ),
                       ),
                     ),
                   ),

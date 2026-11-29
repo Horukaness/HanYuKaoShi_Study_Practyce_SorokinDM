@@ -14,6 +14,7 @@ import 'reminders/reminder_repository.dart';
 import 'reminders/reminder_controller.dart';
 import 'reminders/notification_gateway.dart';
 import 'diagnostics/diagnostic_repository.dart';
+import 'exams/reading_draft_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   late final _srsRepository = LocalSrsRepository(_database);
   late final _activityRepository = LocalStudyActivityRepository(_database);
   late final _diagnosticRepository = LocalDiagnosticRepository(_database);
+  late final _readingDrafts = LocalReadingDraftRepository(_database);
   final _navigator = GlobalKey<NavigatorState>();
   late final _reminders = ReminderController(
     repository: LocalReminderRepository(_database),
@@ -85,6 +87,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
           activityRepository: _activityRepository,
           reminders: _reminders,
           diagnostics: _diagnosticRepository,
+          readingDrafts: _readingDrafts,
         ),
       ),
     );

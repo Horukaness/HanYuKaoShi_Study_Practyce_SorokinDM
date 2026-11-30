@@ -98,6 +98,10 @@ class ReadingSession {
               : 'Нет ответа',
           correctAnswer: question.options[question.correctIndex],
           explanation: question.explanation,
+          questionId: question.id,
+          part: question.part,
+          options: question.options,
+          unanswered: !_answers.containsKey(question.id),
         ),
     ];
     return _result = ExerciseResult(

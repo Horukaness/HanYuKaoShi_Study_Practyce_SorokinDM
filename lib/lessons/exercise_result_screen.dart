@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'exercise_result.dart';
 import 'exercise_result_format.dart';
+import 'exercise_type.dart';
+import '../exams/reading_result_screen.dart';
 
 class ExerciseResultScreen extends StatelessWidget {
   const ExerciseResultScreen({super.key, required this.result});
@@ -10,6 +12,9 @@ class ExerciseResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (result.exerciseType == ExerciseType.readingExam) {
+      return ReadingResultScreen(result: result);
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Разбор попытки')),
       body: SafeArea(

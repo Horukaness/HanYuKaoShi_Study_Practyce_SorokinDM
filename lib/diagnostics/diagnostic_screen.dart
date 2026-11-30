@@ -11,11 +11,17 @@ import 'diagnostic_repository.dart';
 import 'diagnostic_session_screen.dart';
 import 'diagnostic_result_screen.dart';
 import 'local_diagnostic_questions.dart';
+import 'diagnostic_session.dart';
+import 'diagnostic_draft_repository.dart';
 
-Future<void> verifyDiagnosticMaterials({AssetBundle? assets}) async {
-  validateDiagnosticQuestions(diagnosticQuestions);
+Future<void> verifyDiagnosticMaterials({
+  AssetBundle? assets,
+  List<DiagnosticQuestion>? questions,
+}) async {
+  final paper = questions ?? diagnosticQuestions;
+  validateDiagnosticQuestions(paper);
   final bundle = assets ?? rootBundle;
-  final paths = diagnosticQuestions
+  final paths = paper
       .map((question) => question.audioAsset)
       .whereType<String>()
       .toSet();
@@ -33,10 +39,12 @@ class DiagnosticScreen extends StatefulWidget {
   const DiagnosticScreen({
     super.key,
     required this.repository,
+    required this.drafts,
     required this.words,
     required this.results,
   });
   final DiagnosticRepository repository;
+  final DiagnosticDraftRepository drafts;
   final WordRepository words;
   final ExerciseResultRepository results;
 
@@ -46,6 +54,7 @@ class DiagnosticScreen extends StatefulWidget {
 
 class _DiagnosticScreenState extends State<DiagnosticScreen> {
   late Stream<List<DiagnosticAttempt>> _history;
+  late Future<DiagnosticSession?> _draft;
   int _limit = 20;
   bool _starting = false;
   String? _error;
@@ -53,6 +62,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   @override
   void initState() {
     super.initState();
+    _draft = widget.drafts.load();
     _history = widget.repository.watchHistory(limit: _limit + 1);
   }
 
@@ -74,13 +84,19 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
       _error = null;
     });
     try {
-      await verifyDiagnosticMaterials();
+      final pending = await widget.drafts.load();
+      final session =
+          pending ?? DiagnosticSession(questions: createDiagnosticPaper());
+      if (!session.isFinished) {
+        await verifyDiagnosticMaterials(questions: session.questions);
+      }
+      if (pending == null) await widget.drafts.save(session);
       if (!mounted) return;
-      final questions = createDiagnosticPaper();
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (routeContext) => DiagnosticSessionScreen(
-            questions: questions,
+            session: session,
+            drafts: widget.drafts,
             repository: widget.repository,
             onOpenLessons: (level) => _openLessons(routeContext, level),
           ),
@@ -89,12 +105,16 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error =
-              'Не удалось загрузить материалы диагностики. Повторите попытку.',
+          () => _error = 'Не удалось открыть диагностику. Сохранённые данные не удалены. Повторите попытку.',
         );
       }
     } finally {
-      if (mounted) setState(() => _starting = false);
+      if (mounted) {
+        setState(() {
+          _starting = false;
+          _draft = widget.drafts.load();
+        });
+      }
     }
   }
 
@@ -159,9 +179,51 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
                   ),
                 ],
               ),
-              FilledButton(
-                onPressed: _starting ? null : _start,
-                child: const Text('Начать диагностику'),
+              const Text(
+                'Ответы сохраняются автоматически. После выхода можно продолжить с того же вопроса.',
+              ),
+              FutureBuilder<DiagnosticSession?>(
+                future: _draft,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Column(
+                      children: [
+                        const Text(
+                          'Не удалось загрузить сохранённую диагностику. Данные не удалены.',
+                        ),
+                        TextButton(
+                          onPressed: () => setState(() {
+                            _draft = widget.drafts.load();
+                          }),
+                          child: const Text('Повторить загрузку'),
+                        ),
+                      ],
+                    );
+                  }
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const LinearProgressIndicator();
+                  }
+                  final pending = snapshot.data;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (pending != null)
+                        Text(
+                          'Сохранённая попытка: ${pending.answeredCount} из ${pending.questions.length}.',
+                        ),
+                      FilledButton(
+                        onPressed: _starting ? null : _start,
+                        child: Text(
+                          pending == null
+                              ? 'Начать диагностику'
+                              : pending.isFinished
+                              ? 'Сохранить результат'
+                              : 'Продолжить диагностику',
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
               if (_starting)
                 const LinearProgressIndicator(

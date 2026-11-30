@@ -13,6 +13,7 @@ import 'profile/study_activity_repository.dart';
 import 'reminders/reminder_controller.dart';
 import 'practice/practice_screen.dart';
 import 'diagnostics/diagnostic_repository.dart';
+import 'diagnostics/diagnostic_draft_repository.dart';
 import 'diagnostics/diagnostic_screen.dart';
 import 'exams/reading_exam_screen.dart';
 import 'exams/reading_draft_repository.dart';
@@ -25,6 +26,7 @@ class MainMenu extends StatefulWidget {
     required this.activityRepository,
     required this.reminders,
     required this.diagnostics,
+    required this.diagnosticDrafts,
     required this.readingDrafts,
   });
 
@@ -33,6 +35,7 @@ class MainMenu extends StatefulWidget {
   final StudyActivityRepository activityRepository;
   final ReminderController reminders;
   final DiagnosticRepository diagnostics;
+  final DiagnosticDraftRepository diagnosticDrafts;
   final ReadingDraftRepository readingDrafts;
 
   @override
@@ -63,6 +66,7 @@ class _MainMenuState extends State<MainMenu> {
                   wordRepository: widget.wordRepository,
                   resultRepository: widget.resultRepository,
                   diagnostics: widget.diagnostics,
+                  diagnosticDrafts: widget.diagnosticDrafts,
                   readingDrafts: widget.readingDrafts,
                 ),
               ),
@@ -96,6 +100,7 @@ class _MainMenuState extends State<MainMenu> {
                   activityRepository: widget.activityRepository,
                   reminders: widget.reminders,
                   diagnostics: widget.diagnostics,
+                  diagnosticDrafts: widget.diagnosticDrafts,
                   words: widget.wordRepository,
                 ),
               ),
@@ -130,12 +135,14 @@ class _HomeScreen extends StatelessWidget {
     required this.wordRepository,
     required this.resultRepository,
     required this.diagnostics,
+    required this.diagnosticDrafts,
     required this.readingDrafts,
   });
 
   final WordRepository wordRepository;
   final ExerciseResultRepository resultRepository;
   final DiagnosticRepository diagnostics;
+  final DiagnosticDraftRepository diagnosticDrafts;
   final ReadingDraftRepository readingDrafts;
 
   @override
@@ -178,6 +185,7 @@ class _HomeScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (_) => DiagnosticScreen(
                           repository: diagnostics,
+                          drafts: diagnosticDrafts,
                           words: wordRepository,
                           results: resultRepository,
                         ),

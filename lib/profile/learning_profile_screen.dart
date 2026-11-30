@@ -11,6 +11,7 @@ import '../reminders/reminder_controller.dart';
 import '../reminders/reminder_settings_screen.dart';
 import '../diagnostics/diagnostic_attempt.dart';
 import '../diagnostics/diagnostic_repository.dart';
+import '../diagnostics/diagnostic_draft_repository.dart';
 import '../diagnostics/diagnostic_screen.dart';
 import '../dictionary/word_repository.dart';
 
@@ -21,6 +22,7 @@ class LearningProfileScreen extends StatefulWidget {
     required this.activityRepository,
     required this.reminders,
     required this.diagnostics,
+    required this.diagnosticDrafts,
     required this.words,
   });
 
@@ -28,6 +30,7 @@ class LearningProfileScreen extends StatefulWidget {
   final StudyActivityRepository activityRepository;
   final ReminderController reminders;
   final DiagnosticRepository diagnostics;
+  final DiagnosticDraftRepository diagnosticDrafts;
   final WordRepository words;
 
   @override
@@ -87,6 +90,7 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
                         MaterialPageRoute(
                           builder: (_) => DiagnosticScreen(
                             repository: widget.diagnostics,
+                            drafts: widget.diagnosticDrafts,
                             words: widget.words,
                             results: widget.repository,
                           ),

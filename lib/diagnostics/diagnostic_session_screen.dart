@@ -1,20 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../practice/audio_prompt.dart';
-import 'diagnostic_attempt.dart';
-import 'diagnostic_question.dart';
 import 'diagnostic_repository.dart';
 import 'diagnostic_summary.dart';
+import 'diagnostic_session.dart';
+import 'diagnostic_draft_repository.dart';
+import 'diagnostic_session_controller.dart';
 
 class DiagnosticSessionScreen extends StatefulWidget {
   const DiagnosticSessionScreen({
     super.key,
-    required this.questions,
+    required this.session,
+    required this.drafts,
     required this.repository,
     required this.onOpenLessons,
     this.audioFactory,
   });
-  final List<DiagnosticQuestion> questions;
+  final DiagnosticSession session;
+  final DiagnosticDraftRepository drafts;
   final DiagnosticRepository repository;
   final ValueChanged<int> onOpenLessons;
   final StudyAudio Function()? audioFactory;
@@ -25,86 +30,57 @@ class DiagnosticSessionScreen extends StatefulWidget {
 }
 
 class _DiagnosticSessionScreenState extends State<DiagnosticSessionScreen> {
-  int _index = 0;
-  final _responses = <String, DiagnosticResponse>{};
-  final _heard = <String>{};
-  DiagnosticAttempt? _attempt;
-  bool _saving = false;
-  bool _saved = false;
-  bool _saveFailed = false;
+  late final _controller = DiagnosticSessionController(
+    session: widget.session,
+    drafts: widget.drafts,
+    repository: widget.repository,
+  );
+  DiagnosticSession get _session => _controller.session;
+  int get _index => _session.index;
   bool _leaving = false;
   bool _asking = false;
-  bool _advancing = false;
-  String? _error;
+  final _scroll = ScrollController();
+  late int _visibleIndex = widget.session.index;
 
   @override
   void initState() {
     super.initState();
-    validateDiagnosticQuestions(widget.questions);
-  }
-
-  Future<void> _save() async {
-    if (_saving || _attempt == null) return;
-    setState(() {
-      _saving = true;
-      _saveFailed = false;
-    });
-    try {
-      await widget.repository.save(_attempt!);
-      if (mounted) setState(() => _saved = true);
-    } catch (_) {
-      if (mounted) setState(() => _saveFailed = true);
-    } finally {
-      if (mounted) setState(() => _saving = false);
+    _controller.addListener(_refresh);
+    if (_session.isFinished) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_controller.retrySave());
+      });
     }
   }
 
-  void _next({bool skip = false}) {
-    if (_attempt != null || _saving || _advancing) return;
-    final question = widget.questions[_index];
-    if (question.audioAsset != null && !_heard.contains(question.id)) return;
-    final answer = skip
-        ? DiagnosticResponse(
-            question: question,
-            selectedIndex: null,
-            heard: _heard.contains(question.id),
-          )
-        : _responses[question.id];
-    if (answer == null) return;
-    _advancing = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _advancing = false);
-    });
-    setState(() {
-      _responses[question.id] = answer;
-      if (_index < widget.questions.length - 1) {
-        _index++;
-      } else {
-        try {
-          _attempt = DiagnosticAttempt.complete([
-            for (final question in widget.questions) _responses[question.id]!,
-          ]);
-        } catch (_) {
-          _error = 'Не удалось завершить диагностику. Проверьте ответы и повторите попытку.';
-        }
-      }
-    });
-    if (_attempt != null) _save();
+  void _refresh() {
+    if (!mounted) return;
+    if (_visibleIndex != _session.index) {
+      _visibleIndex = _session.index;
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_refresh);
+    _controller.dispose();
+    _scroll.dispose();
+    super.dispose();
   }
 
   Future<void> _requestExit() async {
-    if (_saving || _asking) return;
+    if (_controller.busy || _asking) return;
     _asking = true;
     final exit = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          _attempt == null ? 'Прервать диагностику?' : 'Выйти без сохранения?',
-        ),
+        title: Text('Выйти из диагностики?'),
         content: Text(
-          _attempt == null
-              ? 'Незавершённая попытка не будет оценена и сохранена.'
-              : 'Результат пока не записан на устройство. Можно вернуться и повторить сохранение.',
+          _controller.error == null
+              ? 'Ответы и открытый вопрос сохранены. Позже можно продолжить диагностику.'
+              : 'Последние изменения не удалось сохранить. При возвращении будут доступны ранее сохранённые данные.',
         ),
         actions: [
           TextButton(
@@ -129,22 +105,19 @@ class _DiagnosticSessionScreenState extends State<DiagnosticSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final question = widget.questions[_index];
-    final response = _responses[question.id];
-    final canAnswer =
-        question.audioAsset == null || _heard.contains(question.id);
+    final question = _session.current;
+    final selected = _session.selectedFor(question.id);
+    final canAnswer = _session.canAnswer;
+    final attempt = _session.attempt;
     return PopScope(
-      canPop:
-          _leaving ||
-          _saved ||
-          !_saving && _attempt == null && _responses.isEmpty && _index == 0,
+      canPop: _leaving || _controller.saved,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _requestExit();
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            _attempt == null ? 'Диагностика уровня' : 'Результат диагностики',
+            attempt == null ? 'Диагностика уровня' : 'Результат диагностики',
           ),
         ),
         body: SafeArea(
@@ -152,43 +125,45 @@ class _DiagnosticSessionScreenState extends State<DiagnosticSessionScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
-                children: _attempt != null
+                children: attempt != null
                     ? [
-                        DiagnosticSummary(attempt: _attempt!),
-                        if (_saving)
+                        DiagnosticSummary(attempt: attempt),
+                        if (_controller.busy)
                           const LinearProgressIndicator(
                             semanticsLabel: 'Сохранение диагностики',
                           ),
-                        if (_saved)
+                        if (_controller.saved)
                           const Text('Результат сохранён на устройстве'),
-                        if (_saveFailed) ...[
-                          const Text('Не удалось сохранить результат'),
+                        if (_controller.error != null) ...[
+                          Text(_controller.error!),
                           TextButton(
-                            onPressed: _saving ? null : _save,
+                            onPressed: _controller.busy
+                                ? null
+                                : _controller.retrySave,
                             child: const Text('Повторить сохранение'),
                           ),
                           TextButton(
-                            onPressed: _saving ? null : _requestExit,
-                            child: const Text('Выйти без сохранения'),
+                            onPressed: _controller.busy ? null : _requestExit,
+                            child: const Text('Вернуться позже'),
                           ),
                         ],
-                        if (_saved)
+                        if (_controller.saved)
                           FilledButton(
-                            onPressed: () => widget.onOpenLessons(
-                              _attempt!.recommendedLevel,
-                            ),
+                            onPressed: () =>
+                                widget.onOpenLessons(attempt.recommendedLevel),
                             child: Text(
-                              'Открыть уроки HSK ${_attempt!.recommendedLevel}',
+                              'Открыть уроки HSK ${attempt.recommendedLevel}',
                             ),
                           ),
                       ]
                     : [
                         Text(
-                          'Вопрос ${_index + 1} из ${widget.questions.length} · HSK ${question.level}',
+                          'Вопрос ${_index + 1} из ${_session.questions.length} · HSK ${question.level}',
                         ),
                         LinearProgressIndicator(
-                          value: _index / widget.questions.length,
+                          value: _index / _session.questions.length,
                           semanticsLabel: 'Ход диагностики',
                         ),
                         const SizedBox(height: 16),
@@ -201,25 +176,21 @@ class _DiagnosticSessionScreenState extends State<DiagnosticSessionScreen> {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 16),
+                        if (_session.hasResponse(question.id) &&
+                            selected == null)
+                          const Text('Вы выбрали «Не знаю».'),
                         if (question.audioAsset case final asset?) ...[
                           AudioPrompt(
                             key: ValueKey(question.id),
                             asset: asset,
                             audioFactory: widget.audioFactory,
-                            onHeard: () => setState(() {
-                              _heard.add(question.id);
-                              final current = _responses[question.id];
-                              if (current != null) {
-                                _responses[question.id] = DiagnosticResponse(
-                                  question: question,
-                                  selectedIndex: current.selectedIndex,
-                                  heard: true,
-                                );
-                              }
-                            }),
+                            onHeard: () =>
+                                unawaited(_controller.markHeard(question.id)),
                           ),
                           if (!canAnswer)
-                            const Text('Сначала прослушайте запись до конца.'),
+                            const Text('Сначала прослушайте запись до конца.')
+                          else
+                            const Text('Запись уже прослушана.'),
                         ],
                         for (
                           var index = 0;
@@ -229,19 +200,11 @@ class _DiagnosticSessionScreenState extends State<DiagnosticSessionScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: OutlinedButton(
-                              onPressed: !canAnswer
+                              onPressed: !canAnswer || _controller.busy
                                   ? null
-                                  : () => setState(
-                                      () => _responses[question.id] =
-                                          DiagnosticResponse(
-                                            question: question,
-                                            selectedIndex: index,
-                                            heard: _heard.contains(question.id),
-                                          ),
-                                    ),
+                                  : () => unawaited(_controller.select(index)),
                               style: OutlinedButton.styleFrom(
-                                backgroundColor:
-                                    response?.selectedIndex == index
+                                backgroundColor: selected == index
                                     ? Theme.of(context)
                                           .colorScheme
                                           .secondaryContainer
@@ -253,28 +216,32 @@ class _DiagnosticSessionScreenState extends State<DiagnosticSessionScreen> {
                         const SizedBox(height: 16),
                         FilledButton(
                           onPressed:
-                              !canAnswer || response?.selectedIndex == null
+                              !canAnswer ||
+                                  _controller.busy ||
+                                  !_session.hasResponse(question.id)
                               ? null
-                              : () => _next(),
+                              : () => unawaited(_controller.advance()),
                           child: Text(
-                            _index == widget.questions.length - 1
+                            _index == _session.questions.length - 1
                                 ? 'Завершить диагностику'
                                 : 'Далее',
                           ),
                         ),
                         TextButton(
-                          onPressed: canAnswer ? () => _next(skip: true) : null,
+                          onPressed: canAnswer && !_controller.busy
+                              ? () => unawaited(_controller.advance(skip: true))
+                              : null,
                           child: const Text('Не знаю'),
                         ),
                         if (_index > 0)
                           OutlinedButton(
-                            onPressed: () => setState(() {
-                              _index--;
-                              _error = null;
-                            }),
+                            onPressed: _controller.busy
+                                ? null
+                                : () => unawaited(_controller.previous()),
                             child: const Text('Предыдущий вопрос'),
                           ),
-                        if (_error != null) Text(_error!),
+                        if (_controller.busy) const LinearProgressIndicator(),
+                        if (_controller.error != null) Text(_controller.error!),
                       ],
               ),
             ),

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../lessons/exercise_result.dart';
 import '../lessons/exercise_result_format.dart';
 import 'reading_result_analysis.dart';
+import 'reading_review_entry.dart';
+import 'reading_review_scope.dart';
 
 class ReadingResultScreen extends StatefulWidget {
   const ReadingResultScreen({super.key, required this.result});
@@ -19,6 +21,7 @@ class _ReadingResultScreenState extends State<ReadingResultScreen> {
   @override
   Widget build(BuildContext context) {
     final visible = _analysis.filter(_filter);
+    final reviews = ReadingReviewScope.maybeOf(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Разбор чтения')),
       body: SafeArea(
@@ -60,6 +63,12 @@ class _ReadingResultScreenState extends State<ReadingResultScreen> {
                         ],
                       ),
                     ),
+                  ),
+                const SizedBox(height: 16),
+                if (reviews != null)
+                  ReadingReviewEntry(
+                    result: widget.result,
+                    repository: reviews,
                   ),
                 const SizedBox(height: 16),
                 Wrap(

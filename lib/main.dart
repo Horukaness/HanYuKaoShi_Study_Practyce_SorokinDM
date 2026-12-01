@@ -16,6 +16,8 @@ import 'reminders/notification_gateway.dart';
 import 'diagnostics/diagnostic_repository.dart';
 import 'diagnostics/diagnostic_draft_repository.dart';
 import 'exams/reading_draft_repository.dart';
+import 'exams/reading_review_repository.dart';
+import 'exams/reading_review_scope.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +40,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   late final _diagnosticRepository = LocalDiagnosticRepository(_database);
   late final _diagnosticDrafts = LocalDiagnosticDraftRepository(_database);
   late final _readingDrafts = LocalReadingDraftRepository(_database);
+  late final _readingReviews = LocalReadingReviewRepository(_database);
   final _navigator = GlobalKey<NavigatorState>();
   late final _reminders = ReminderController(
     repository: LocalReminderRepository(_database),
@@ -76,21 +79,26 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   Widget build(BuildContext context) {
     return SrsScope(
       repository: _srsRepository,
-      child: MaterialApp(
-        navigatorKey: _navigator,
-        title: '汉语考试 (HanYuKaoShi)-Тренажёр',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF98372A)),
-        ),
-        home: MainMenu(
-          wordRepository: _wordRepository,
-          resultRepository: _resultRepository,
-          activityRepository: _activityRepository,
-          reminders: _reminders,
-          diagnostics: _diagnosticRepository,
-          diagnosticDrafts: _diagnosticDrafts,
-          readingDrafts: _readingDrafts,
+      child: ReadingReviewScope(
+        repository: _readingReviews,
+        child: MaterialApp(
+          navigatorKey: _navigator,
+          title: '汉语考试 (HanYuKaoShi)-Тренажёр',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF98372A),
+            ),
+          ),
+          home: MainMenu(
+            wordRepository: _wordRepository,
+            resultRepository: _resultRepository,
+            activityRepository: _activityRepository,
+            reminders: _reminders,
+            diagnostics: _diagnosticRepository,
+            diagnosticDrafts: _diagnosticDrafts,
+            readingDrafts: _readingDrafts,
+          ),
         ),
       ),
     );

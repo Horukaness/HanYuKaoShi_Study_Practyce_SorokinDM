@@ -174,6 +174,23 @@ class DiagnosticDrafts extends Table {
   List<String> get customConstraints => ['CHECK (slot = 1)'];
 }
 
+@DataClassName('ReadingCorrectionRow')
+class ReadingCorrections extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get sourceResultId =>
+      text().references(ExerciseResults, #id, onDelete: KeyAction.cascade)();
+  TextColumn get questionId => text().withLength(min: 1)();
+  IntColumn get selectedIndex => integer()();
+  BoolColumn get isCorrect => boolean()();
+  DateTimeColumn get answeredAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (selected_index >= 0)'];
+}
+
 @DriftDatabase(
   tables: [
     Words,
@@ -186,6 +203,7 @@ class DiagnosticDrafts extends Table {
     DiagnosticAttempts,
     ReadingDrafts,
     DiagnosticDrafts,
+    ReadingCorrections,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -201,7 +219,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -235,6 +253,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 8) {
         await migrator.createTable(diagnosticDrafts);
+      }
+      if (from < 9) {
+        await migrator.createTable(readingCorrections);
       }
     },
     beforeOpen: (_) async {

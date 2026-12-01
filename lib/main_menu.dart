@@ -1,3 +1,5 @@
+import 'exams/exam_catalog_screen.dart';
+
 import 'package:flutter/material.dart';
 
 import 'dictionary/dictionary_page.dart';
@@ -157,6 +159,21 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.assignment_outlined),
+                    title: const Text('Пробные экзамены HSK 2.0'),
+                    subtitle: const Text(
+                      'Аудирование, чтение и общий результат',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const ExamCatalogScreen(),
+                      ),
+                    ),
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.timer_outlined),

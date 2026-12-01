@@ -6,6 +6,7 @@ enum ExerciseType {
   listening('Аудирование'),
   dialogue('Мини-диалог'),
   readingExam('Чтение HSK 1'),
+  mockExam('Пробный экзамен HSK'),
   mistakeReview('Работа над ошибками');
 
   const ExerciseType(this.label);

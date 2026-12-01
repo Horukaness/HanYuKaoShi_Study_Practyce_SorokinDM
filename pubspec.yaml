@@ -31,3 +31,5 @@ flutter:
   assets:
     - assets/characters/
     - assets/audio/
+    - assets/exams/images/
+    - assets/exams/audio/

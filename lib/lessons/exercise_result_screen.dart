@@ -1,3 +1,5 @@
+import '../exams/exam_result_screen.dart';
+
 import 'package:flutter/material.dart';
 
 import 'exercise_result.dart';
@@ -12,6 +14,9 @@ class ExerciseResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (result.exerciseType == ExerciseType.mockExam) {
+      return ExamSavedResultScreen(attemptId: result.id);
+    }
     if (result.exerciseType == ExerciseType.readingExam) {
       return ReadingResultScreen(result: result);
     }

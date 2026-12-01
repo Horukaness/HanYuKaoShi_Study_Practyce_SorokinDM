@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import 'exam_paper.dart';
+
+class ExamImage extends StatelessWidget {
+  const ExamImage({super.key, required this.path, required this.label});
+  final String path;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    path,
+    height: 150,
+    fit: BoxFit.contain,
+    semanticLabel: label,
+    errorBuilder: (_, _, _) => const Padding(
+      padding: EdgeInsets.all(12),
+      child: Text('Не удалось открыть изображение'),
+    ),
+  );
+}
+
+class ExamQuestionView extends StatelessWidget {
+  const ExamQuestionView({
+    super.key,
+    required this.question,
+    this.selected,
+    this.onSelected,
+    this.enabled = true,
+  });
+  final ExamQuestion question;
+  final int? selected;
+  final ValueChanged<int>? onSelected;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        question.instruction,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      if (question.prompt.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            question.prompt,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+      if (question.image != null)
+        ExamImage(path: question.image!, label: 'Изображение задания'),
+      for (var i = 0; i < question.options.length; i++)
+        Card(
+          child: InkWell(
+            onTap: enabled && onSelected != null ? () => onSelected!(i) : null,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        selected == i
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(question.options[i].text)),
+                    ],
+                  ),
+                  if (question.options[i].image != null)
+                    ExamImage(
+                      path: question.options[i].image!,
+                      label: 'Изображение варианта ${i + 1}',
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+}

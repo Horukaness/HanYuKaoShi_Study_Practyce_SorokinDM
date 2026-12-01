@@ -1,0 +1,10 @@
+HSK 2.0 Level 1 training paper, 2026-12-01.
+Structure reference: https://www.chinesetest.cn/HSK/1?type=1
+Questions are original practice materials, not copied official examination questions.
+Reading: adapted from the existing original hsk1_reading.dart set.
+Images: original vector illustrations rendered to PNG for this application; no external image collection.
+Listening: original Chinese texts, each read twice with synthesized Mandarin speech.
+Voice: Microsoft Edge zh-CN-XiaoxiaoNeural, rate -10%; authoring utility https://github.com/rany2/edge-tts.
+Speech synthesis is used for this training variant; the recordings are not official HSK audio or human reference recordings.
+The speech authoring utility is not a dependency of the Android app. Playback works offline.
+The score is calculated for training: 100 points per section, 200 total.

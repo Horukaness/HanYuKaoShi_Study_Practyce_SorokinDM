@@ -191,6 +191,21 @@ class ReadingCorrections extends Table {
   List<String> get customConstraints => ['CHECK (selected_index >= 0)'];
 }
 
+@DataClassName('ExamAttemptRow')
+class ExamAttempts extends Table {
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get paperId => text().withLength(min: 1)();
+  TextColumn get contentVersion => text().withLength(min: 1)();
+  TextColumn get status => text()();
+  TextColumn get sessionJson => text().withLength(min: 1)();
+  @override
+  Set<Column> get primaryKey => {id};
+  @override
+  List<String> get customConstraints => [
+    "CHECK (status IN ('draft', 'completed'))",
+  ];
+}
+
 @DriftDatabase(
   tables: [
     Words,
@@ -204,6 +219,7 @@ class ReadingCorrections extends Table {
     ReadingDrafts,
     DiagnosticDrafts,
     ReadingCorrections,
+    ExamAttempts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -219,7 +235,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -257,9 +273,15 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         await migrator.createTable(readingCorrections);
       }
+      if (from < 10) {
+        await migrator.createTable(examAttempts);
+      }
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement(
+        "CREATE UNIQUE INDEX IF NOT EXISTS exam_active_paper ON exam_attempts(paper_id) WHERE status = 'draft'",
+      );
     },
   );
 }

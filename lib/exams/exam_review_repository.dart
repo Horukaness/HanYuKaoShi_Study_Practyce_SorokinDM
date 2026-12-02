@@ -6,32 +6,32 @@ import '../lessons/exercise_answer.dart';
 import '../lessons/exercise_result.dart';
 import '../lessons/exercise_type.dart';
 import '../storage/app_database.dart';
-import 'reading_correction.dart';
+import 'exam_correction.dart';
 import 'reading_result_analysis.dart';
 
-abstract interface class ReadingReviewRepository {
-  Stream<ReadingReviewProgress> watchProgress(String sourceResultId);
-  Future<bool> record(ReadingCorrection correction);
+abstract interface class ExamReviewRepository {
+  Stream<ExamReviewProgress> watchProgress(String sourceResultId);
+  Future<bool> record(ExamCorrection correction);
 }
 
-class LocalReadingReviewRepository implements ReadingReviewRepository {
-  LocalReadingReviewRepository(this._database);
+class LocalExamReviewRepository implements ExamReviewRepository {
+  LocalExamReviewRepository(this._database);
   final AppDatabase _database;
 
   @override
-  Stream<ReadingReviewProgress> watchProgress(String sourceResultId) {
+  Stream<ExamReviewProgress> watchProgress(String sourceResultId) {
     if (sourceResultId.isEmpty) {
       throw ArgumentError.value(sourceResultId, 'sourceResultId');
     }
     return _database
         .customSelect(
-          'SELECT question_id, COUNT(*) AS attempts, MAX(is_correct) AS mastered FROM reading_corrections WHERE source_result_id = ? GROUP BY question_id',
+          'SELECT question_id, COUNT(*) AS attempts, MAX(is_correct) AS mastered FROM exam_corrections WHERE source_result_id = ? GROUP BY question_id',
           variables: [Variable.withString(sourceResultId)],
-          readsFrom: {_database.readingCorrections},
+          readsFrom: {_database.examCorrections},
         )
         .watch()
         .map(
-          (rows) => ReadingReviewProgress(
+          (rows) => ExamReviewProgress(
             mastered: rows
                 .where((row) => row.read<int>('mastered') == 1)
                 .map((row) => row.read<String>('question_id'))
@@ -45,7 +45,7 @@ class LocalReadingReviewRepository implements ReadingReviewRepository {
   }
 
   @override
-  Future<bool> record(ReadingCorrection correction) async {
+  Future<bool> record(ExamCorrection correction) async {
     if (correction.id.isEmpty ||
         correction.sourceResultId.isEmpty ||
         correction.questionId.isEmpty ||
@@ -54,7 +54,7 @@ class LocalReadingReviewRepository implements ReadingReviewRepository {
     }
     return _database.transaction(() async {
       final previous = await (_database.select(
-        _database.readingCorrections,
+        _database.examCorrections,
       )..where((row) => row.id.equals(correction.id))).getSingleOrNull();
       if (previous != null) {
         if (previous.sourceResultId != correction.sourceResultId ||
@@ -68,8 +68,12 @@ class LocalReadingReviewRepository implements ReadingReviewRepository {
           await (_database.select(_database.exerciseResults)
                 ..where((row) => row.id.equals(correction.sourceResultId)))
               .getSingleOrNull();
-      if (row == null || row.exerciseType != ExerciseType.readingExam.name) {
-        throw StateError('Результат чтения не найден');
+      if (row == null ||
+          !{
+            ExerciseType.readingExam.name,
+            ExerciseType.mockExam.name,
+          }.contains(row.exerciseType)) {
+        throw StateError('Результат экзамена не найден');
       }
       final source = ExerciseResult(
         id: row.id,
@@ -79,7 +83,7 @@ class LocalReadingReviewRepository implements ReadingReviewRepository {
         selectedAnswer: row.selectedAnswer,
         correctAnswer: row.correctAnswer,
         completedAt: row.completedAt,
-        exerciseType: ExerciseType.readingExam,
+        exerciseType: ExerciseType.values.byName(row.exerciseType),
         answers: (jsonDecode(row.answersJson) as List)
             .map(
               (json) => ExerciseAnswer.fromJson(json as Map<String, dynamic>),
@@ -98,9 +102,9 @@ class LocalReadingReviewRepository implements ReadingReviewRepository {
           question.options![correction.selectedIndex] ==
           question.answer.correctAnswer;
       await _database
-          .into(_database.readingCorrections)
+          .into(_database.examCorrections)
           .insert(
-            ReadingCorrectionsCompanion.insert(
+            ExamCorrectionsCompanion.insert(
               id: correction.id,
               sourceResultId: source.id,
               questionId: correction.questionId,

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../lessons/exercise_result.dart';
-import 'reading_correction.dart';
+import 'exam_correction.dart';
 import 'reading_mistake_review_screen.dart';
 import 'reading_result_analysis.dart';
-import 'reading_review_repository.dart';
+import 'exam_review_repository.dart';
 
 class ReadingReviewEntry extends StatefulWidget {
   const ReadingReviewEntry({
@@ -13,7 +13,7 @@ class ReadingReviewEntry extends StatefulWidget {
     required this.repository,
   });
   final ExerciseResult result;
-  final ReadingReviewRepository repository;
+  final ExamReviewRepository repository;
 
   @override
   State<ReadingReviewEntry> createState() => _ReadingReviewEntryState();
@@ -34,7 +34,7 @@ class _ReadingReviewEntryState extends State<ReadingReviewEntry> {
         'Для повторения этих заданий не сохранены варианты ответа. Их можно просмотреть в разборе.',
       );
     }
-    return StreamBuilder<ReadingReviewProgress>(
+    return StreamBuilder<ExamReviewProgress>(
       stream: _progress,
       builder: (context, snapshot) {
         if (snapshot.hasError) {

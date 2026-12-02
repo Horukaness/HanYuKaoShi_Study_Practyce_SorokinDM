@@ -4,7 +4,7 @@ import '../lessons/exercise_result.dart';
 import '../lessons/exercise_result_format.dart';
 import 'reading_result_analysis.dart';
 import 'reading_review_entry.dart';
-import 'reading_review_scope.dart';
+import 'exam_review_scope.dart';
 
 class ReadingResultScreen extends StatefulWidget {
   const ReadingResultScreen({super.key, required this.result});
@@ -21,7 +21,7 @@ class _ReadingResultScreenState extends State<ReadingResultScreen> {
   @override
   Widget build(BuildContext context) {
     final visible = _analysis.filter(_filter);
-    final reviews = ReadingReviewScope.maybeOf(context);
+    final reviews = ExamReviewScope.maybeOf(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Разбор чтения')),
       body: SafeArea(

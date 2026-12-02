@@ -18,8 +18,8 @@ import 'reminders/notification_gateway.dart';
 import 'diagnostics/diagnostic_repository.dart';
 import 'diagnostics/diagnostic_draft_repository.dart';
 import 'exams/reading_draft_repository.dart';
-import 'exams/reading_review_repository.dart';
-import 'exams/reading_review_scope.dart';
+import 'exams/exam_review_repository.dart';
+import 'exams/exam_review_scope.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,7 +42,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   late final _diagnosticRepository = LocalDiagnosticRepository(_database);
   late final _diagnosticDrafts = LocalDiagnosticDraftRepository(_database);
   late final _readingDrafts = LocalReadingDraftRepository(_database);
-  late final _readingReviews = LocalReadingReviewRepository(_database);
+  late final _readingReviews = LocalExamReviewRepository(_database);
   late final _exams = LocalExamRepository(_database, _resultRepository);
   final _navigator = GlobalKey<NavigatorState>();
   late final _reminders = ReminderController(
@@ -84,7 +84,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
       repository: _srsRepository,
       child: ExamStoreScope(
         repository: _exams,
-        child: ReadingReviewScope(
+        child: ExamReviewScope(
           repository: _readingReviews,
           child: MaterialApp(
             navigatorKey: _navigator,

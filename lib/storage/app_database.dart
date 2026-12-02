@@ -174,8 +174,8 @@ class DiagnosticDrafts extends Table {
   List<String> get customConstraints => ['CHECK (slot = 1)'];
 }
 
-@DataClassName('ReadingCorrectionRow')
-class ReadingCorrections extends Table {
+@DataClassName('ExamCorrectionRow')
+class ExamCorrections extends Table {
   TextColumn get id => text().withLength(min: 1)();
   TextColumn get sourceResultId =>
       text().references(ExerciseResults, #id, onDelete: KeyAction.cascade)();
@@ -218,7 +218,7 @@ class ExamAttempts extends Table {
     DiagnosticAttempts,
     ReadingDrafts,
     DiagnosticDrafts,
-    ReadingCorrections,
+    ExamCorrections,
     ExamAttempts,
   ],
 )
@@ -235,7 +235,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -271,7 +271,12 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(diagnosticDrafts);
       }
       if (from < 9) {
-        await migrator.createTable(readingCorrections);
+        await migrator.createTable(examCorrections);
+      }
+      if (from >= 9 && from < 11) {
+        await customStatement(
+          'ALTER TABLE reading_corrections RENAME TO exam_corrections',
+        );
       }
       if (from < 10) {
         await migrator.createTable(examAttempts);

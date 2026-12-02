@@ -1,3 +1,5 @@
+import '../lessons/exercise_result.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -13,6 +15,8 @@ abstract interface class ExamRepository {
   Future<void> save(ExamSession session);
   Future<void> complete(ExamSession session);
   Future<void> discard(String attemptId);
+  Future<void> discardDraft(String paperId);
+  Stream<List<ExerciseResult>> history(String paperId);
 }
 
 class LocalExamRepository implements ExamRepository {
@@ -116,6 +120,17 @@ class LocalExamRepository implements ExamRepository {
           ),
         );
   });
+
+  @override
+  Stream<List<ExerciseResult>> history(String paperId) =>
+      _results.watchForLesson(paperId);
+
+  @override
+  Future<void> discardDraft(String paperId) async {
+    await (_database.delete(
+      _database.examAttempts,
+    )..where((r) => r.paperId.equals(paperId) & r.status.equals('draft'))).go();
+  }
 
   @override
   Future<void> discard(String attemptId) async {

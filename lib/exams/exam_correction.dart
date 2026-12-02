@@ -1,7 +1,7 @@
 import 'package:uuid/uuid.dart';
 
-class ReadingCorrection {
-  const ReadingCorrection({
+class ExamCorrection {
+  const ExamCorrection({
     required this.id,
     required this.sourceResultId,
     required this.questionId,
@@ -9,11 +9,11 @@ class ReadingCorrection {
     required this.answeredAt,
   });
 
-  factory ReadingCorrection.forAnswer({
+  factory ExamCorrection.forAnswer({
     required String sourceResultId,
     required String questionId,
     required int selectedIndex,
-  }) => ReadingCorrection(
+  }) => ExamCorrection(
     id: const Uuid().v4(),
     sourceResultId: sourceResultId,
     questionId: questionId,
@@ -28,8 +28,8 @@ class ReadingCorrection {
   final DateTime answeredAt;
 }
 
-class ReadingReviewProgress {
-  ReadingReviewProgress({required Set<String> mastered, required this.attempts})
+class ExamReviewProgress {
+  ExamReviewProgress({required Set<String> mastered, required this.attempts})
     : mastered = Set.unmodifiable(mastered);
   final Set<String> mastered;
   final int attempts;

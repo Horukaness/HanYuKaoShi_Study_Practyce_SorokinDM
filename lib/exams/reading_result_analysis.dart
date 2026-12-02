@@ -60,8 +60,11 @@ class ReadingPartScore {
 
 class ReadingResultAnalysis {
   ReadingResultAnalysis(ExerciseResult result) {
-    if (result.exerciseType != ExerciseType.readingExam) {
-      throw ArgumentError('Нужен результат чтения');
+    if (!{
+      ExerciseType.readingExam,
+      ExerciseType.mockExam,
+    }.contains(result.exerciseType)) {
+      throw ArgumentError('Нужен результат экзамена');
     }
     final entries = <ReadingResultQuestion>[];
     for (var index = 0; index < result.answerDetails.length; index++) {

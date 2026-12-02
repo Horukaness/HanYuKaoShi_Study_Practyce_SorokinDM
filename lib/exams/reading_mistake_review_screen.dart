@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../lessons/exercise_result.dart';
-import 'reading_correction.dart';
+import 'exam_correction.dart';
 import 'reading_result_analysis.dart';
-import 'reading_review_repository.dart';
+import 'exam_review_repository.dart';
 
 class ReadingMistakeReviewScreen extends StatefulWidget {
   const ReadingMistakeReviewScreen({
@@ -12,7 +12,7 @@ class ReadingMistakeReviewScreen extends StatefulWidget {
     required this.repository,
   });
   final ExerciseResult result;
-  final ReadingReviewRepository repository;
+  final ExamReviewRepository repository;
 
   @override
   State<ReadingMistakeReviewScreen> createState() =>
@@ -28,7 +28,7 @@ class _ReadingMistakeReviewScreenState
   final _scroll = ScrollController();
   String? _currentId;
   int? _selected;
-  ReadingCorrection? _pending;
+  ExamCorrection? _pending;
   bool? _correct;
   bool _saving = false;
   String? _error;
@@ -37,7 +37,7 @@ class _ReadingMistakeReviewScreenState
     if (_saving || _selected == null || _correct != null) return;
     setState(() {
       _currentId = question.id;
-      _pending ??= ReadingCorrection.forAnswer(
+      _pending ??= ExamCorrection.forAnswer(
         sourceResultId: widget.result.id,
         questionId: question.id!,
         selectedIndex: _selected!,
@@ -102,7 +102,7 @@ class _ReadingMistakeReviewScreenState
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: StreamBuilder<ReadingReviewProgress>(
+            child: StreamBuilder<ExamReviewProgress>(
               stream: _progress,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {

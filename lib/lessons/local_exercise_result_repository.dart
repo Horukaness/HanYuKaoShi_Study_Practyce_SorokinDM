@@ -9,6 +9,7 @@ import 'exercise_type.dart';
 import 'learning_statistics.dart';
 import 'lesson_progress.dart';
 import 'exercise_result_repository.dart';
+import 'attempt_kind.dart';
 
 class LocalExerciseResultRepository implements ExerciseResultRepository {
   LocalExerciseResultRepository(this._database);
@@ -54,13 +55,22 @@ class LocalExerciseResultRepository implements ExerciseResultRepository {
   }
 
   @override
-  Stream<List<ExerciseResult>> watchHistory({int? limit = 30}) {
+  Stream<List<ExerciseResult>> watchHistory({
+    int? limit = 30,
+    AttemptKind? kind,
+  }) {
     if (limit != null && limit < 1) throw ArgumentError.value(limit, 'limit');
     final query = _database.select(_database.exerciseResults)
       ..orderBy([
         (result) => OrderingTerm.desc(result.completedAt),
         (result) => OrderingTerm.desc(result.rowId),
       ]);
+    if (kind != null) {
+      final types = ExerciseType.values
+          .where((type) => AttemptKind.forType(type) == kind)
+          .map((type) => type.name);
+      query.where((row) => row.exerciseType.isIn(types));
+    }
     if (limit != null) query.limit(limit);
     return query.watch().map((rows) => rows.map(_toResult).toList());
   }

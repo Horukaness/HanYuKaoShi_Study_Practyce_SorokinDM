@@ -26,6 +26,7 @@ class ExerciseResultTile extends StatelessWidget {
       ),
       subtitle: Text(
         [
+          result.kind.label,
           if (showLesson) lessonTitleFor(result.lessonId),
           result.exerciseType.label,
           formatAttemptDate(result.completedAt),

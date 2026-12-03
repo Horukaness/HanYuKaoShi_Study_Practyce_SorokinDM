@@ -14,6 +14,8 @@ import '../diagnostics/diagnostic_repository.dart';
 import '../diagnostics/diagnostic_draft_repository.dart';
 import '../diagnostics/diagnostic_screen.dart';
 import '../dictionary/word_repository.dart';
+import '../exams/exam_statistics_repository.dart';
+import '../exams/exam_statistics_screen.dart';
 
 class LearningProfileScreen extends StatefulWidget {
   const LearningProfileScreen({
@@ -24,6 +26,7 @@ class LearningProfileScreen extends StatefulWidget {
     required this.diagnostics,
     required this.diagnosticDrafts,
     required this.words,
+    required this.examStatistics,
   });
 
   final ExerciseResultRepository repository;
@@ -32,6 +35,7 @@ class LearningProfileScreen extends StatefulWidget {
   final DiagnosticRepository diagnostics;
   final DiagnosticDraftRepository diagnosticDrafts;
   final WordRepository words;
+  final ExamStatisticsRepository examStatistics;
 
   @override
   State<LearningProfileScreen> createState() => _LearningProfileScreenState();
@@ -70,6 +74,23 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.assessment_outlined),
+                    title: const Text('Статистика экзаменов'),
+                    subtitle: const Text(
+                      'Результаты и изменение баллов по уровням HSK',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => ExamStatisticsScreen(
+                          repository: widget.examStatistics,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 StreamBuilder<List<DiagnosticAttempt>>(
                   stream: _diagnosticHistory,
                   builder: (context, snapshot) => Card(

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import 'exercise_answer.dart';
 import 'exercise_type.dart';
 import 'lesson.dart';
+import 'attempt_kind.dart';
 
 class ExerciseResult {
   const ExerciseResult({
@@ -67,6 +68,7 @@ class ExerciseResult {
   final DateTime completedAt;
   final ExerciseType exerciseType;
   final List<ExerciseAnswer> answers;
+  AttemptKind get kind => AttemptKind.forType(exerciseType);
 
   bool get isCorrect => correctAnswers == totalQuestions;
   int get correctAnswers => answers.isEmpty

@@ -1,4 +1,5 @@
 import 'exams/exam_catalog_screen.dart';
+import 'exams/exam_statistics_repository.dart';
 
 import 'package:flutter/material.dart';
 
@@ -30,6 +31,7 @@ class MainMenu extends StatefulWidget {
     required this.diagnostics,
     required this.diagnosticDrafts,
     required this.readingDrafts,
+    required this.examStatistics,
   });
 
   final WordRepository wordRepository;
@@ -39,6 +41,7 @@ class MainMenu extends StatefulWidget {
   final DiagnosticRepository diagnostics;
   final DiagnosticDraftRepository diagnosticDrafts;
   final ReadingDraftRepository readingDrafts;
+  final ExamStatisticsRepository examStatistics;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -98,6 +101,7 @@ class _MainMenuState extends State<MainMenu> {
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
                 settings: settings,
                 builder: (_) => LearningProfileScreen(
+                  examStatistics: widget.examStatistics,
                   repository: widget.resultRepository,
                   activityRepository: widget.activityRepository,
                   reminders: widget.reminders,

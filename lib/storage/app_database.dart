@@ -214,6 +214,18 @@ class ExamAttempts extends Table {
   ];
 }
 
+class LearningPreferences extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get selectedLevel => integer()();
+  @override
+  Set<Column> get primaryKey => {id};
+  @override
+  List<String> get customConstraints => [
+    'CHECK (id = 1)',
+    'CHECK (selected_level BETWEEN 1 AND 3)',
+  ];
+}
+
 @DriftDatabase(
   tables: [
     Words,
@@ -228,6 +240,7 @@ class ExamAttempts extends Table {
     DiagnosticDrafts,
     ExamCorrections,
     ExamAttempts,
+    LearningPreferences,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -243,7 +256,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -310,6 +323,14 @@ class AppDatabase extends _$AppDatabase {
            next_review_at FROM legacy_srs_reviews''');
         await customStatement('DROP TABLE legacy_srs_reviews');
         await customStatement('DROP TABLE legacy_srs_cards');
+      }
+      if (from < 13) {
+        await customStatement(
+          '''CREATE TABLE IF NOT EXISTS learning_preferences (
+          id INTEGER NOT NULL DEFAULT 1 PRIMARY KEY,
+          selected_level INTEGER NOT NULL,
+          CHECK (id = 1), CHECK (selected_level BETWEEN 1 AND 3))''',
+        );
       }
     },
     beforeOpen: (_) async {

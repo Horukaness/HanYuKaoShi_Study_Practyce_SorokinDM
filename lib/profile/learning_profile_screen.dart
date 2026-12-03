@@ -14,6 +14,8 @@ import '../diagnostics/diagnostic_repository.dart';
 import '../diagnostics/diagnostic_draft_repository.dart';
 import '../diagnostics/diagnostic_screen.dart';
 import '../dictionary/word_repository.dart';
+import 'learning_profile_repository.dart';
+import 'learning_level_card.dart';
 import '../exams/exam_statistics_repository.dart';
 import '../exams/exam_statistics_screen.dart';
 
@@ -26,6 +28,7 @@ class LearningProfileScreen extends StatefulWidget {
     required this.diagnostics,
     required this.diagnosticDrafts,
     required this.words,
+    required this.profile,
     required this.examStatistics,
   });
 
@@ -35,6 +38,7 @@ class LearningProfileScreen extends StatefulWidget {
   final DiagnosticRepository diagnostics;
   final DiagnosticDraftRepository diagnosticDrafts;
   final WordRepository words;
+  final LearningProfileRepository profile;
   final ExamStatisticsRepository examStatistics;
 
   @override
@@ -45,6 +49,7 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
   late Stream<LearningStatistics> _statistics;
   late Stream<List<CompletedExercise>> _completedExercises;
   late Stream<List<DiagnosticAttempt>> _diagnosticHistory;
+  late Stream<LearningMaterialsCount> _materials;
 
   @override
   void initState() {
@@ -52,6 +57,7 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
     _statistics = widget.repository.watchStatistics();
     _completedExercises = widget.repository.watchCompletedExercises();
     _diagnosticHistory = widget.diagnostics.watchHistory(limit: 1);
+    _materials = widget.profile.watchMaterials();
   }
 
   void _reload() {
@@ -59,6 +65,7 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
       _statistics = widget.repository.watchStatistics();
       _completedExercises = widget.repository.watchCompletedExercises();
       _diagnosticHistory = widget.diagnostics.watchHistory(limit: 1);
+      _materials = widget.profile.watchMaterials();
     });
   }
 
@@ -74,6 +81,44 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                LearningLevelCard(
+                  profile: widget.profile,
+                  words: widget.words,
+                  results: widget.repository,
+                ),
+                StreamBuilder<LearningMaterialsCount>(
+                  stream: _materials,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return TextButton(
+                        onPressed: _reload,
+                        child: const Text(
+                          'Не удалось загрузить материалы. Повторить',
+                        ),
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const LinearProgressIndicator();
+                    }
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Изучаемые слова: ${snapshot.data!.words}'),
+                            Text(
+                              'Изучаемые иероглифы: ${snapshot.data!.characters}',
+                            ),
+                            const Text(
+                              'Материалы, добавленные в интервальное повторение.',
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.assessment_outlined),
@@ -103,7 +148,7 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
                             : !snapshot.hasData
                             ? 'Загрузка рекомендации'
                             : snapshot.data!.isEmpty
-                            ? 'Выберите стартовый уровень'
+                            ? 'Диагностика ещё не пройдена'
                             : 'Рекомендуемый старт: HSK ${snapshot.data!.first.recommendedLevel}',
                       ),
                       trailing: const Icon(Icons.chevron_right),

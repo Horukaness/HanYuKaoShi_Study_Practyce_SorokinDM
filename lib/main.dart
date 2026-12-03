@@ -1,5 +1,6 @@
 import 'exams/exam_repository.dart';
 import 'exams/exam_statistics_repository.dart';
+import 'profile/learning_profile_repository.dart';
 
 import 'dart:async';
 
@@ -45,6 +46,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
   late final _readingDrafts = LocalReadingDraftRepository(_database);
   late final _readingReviews = LocalExamReviewRepository(_database);
   late final _exams = LocalExamRepository(_database, _resultRepository);
+  late final _profile = LocalLearningProfileRepository(_database);
   late final _examStatistics = LocalExamStatisticsRepository(_database);
   final _navigator = GlobalKey<NavigatorState>();
   late final _reminders = ReminderController(
@@ -98,6 +100,7 @@ class _HanYuKaoShiAppState extends State<HanYuKaoShiApp> {
               ),
             ),
             home: MainMenu(
+              profile: _profile,
               examStatistics: _examStatistics,
               wordRepository: _wordRepository,
               resultRepository: _resultRepository,

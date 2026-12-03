@@ -3,6 +3,7 @@ import '../dictionary/word_repository.dart';
 import '../lessons/lesson.dart';
 import '../lessons/thematic_lessons.dart';
 import '../srs/srs_repository.dart';
+import '../srs/srs_target.dart';
 import '../srs/srs_review_item.dart';
 
 enum QuickStage { reviews, exercise, handwriting }
@@ -40,7 +41,8 @@ class QuickSessionPlan {
     final overview = await srs.getOverview();
     final reviews = <SrsReviewItem>[];
     for (final card in overview.dueCards) {
-      final word = available[card.wordId];
+      if (card.target.type != SrsItemType.word) continue;
+      final word = available[card.target.itemId];
       if (word == null) {
         throw StateError('Не удалось загрузить слово повторения');
       }

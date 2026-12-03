@@ -39,7 +39,7 @@ class SrsScheduler {
         ? const Duration(minutes: 10)
         : Duration(minutes: (interval * Duration.minutesPerDay).round());
     return SrsCard(
-      wordId: card.wordId,
+      target: card.target,
       dueAt: reviewedAt.toUtc().add(delay),
       intervalDays: interval,
       easeFactor: ease,

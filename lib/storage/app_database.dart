@@ -76,8 +76,9 @@ class ExerciseResults extends Table {
 
 @DataClassName('SrsCardRow')
 class SrsCards extends Table {
-  TextColumn get wordId =>
-      text().references(Words, #id, onDelete: KeyAction.cascade)();
+  TextColumn get id => text().withLength(min: 1)();
+  TextColumn get itemType => text()();
+  TextColumn get itemId => text().withLength(min: 1)();
   DateTimeColumn get dueAt => dateTime()();
   RealColumn get intervalDays => real().withDefault(const Constant(0.0))();
   RealColumn get easeFactor => real().withDefault(const Constant(2.5))();
@@ -87,10 +88,17 @@ class SrsCards extends Table {
   DateTimeColumn get lastReviewedAt => dateTime().nullable()();
 
   @override
-  Set<Column> get primaryKey => {wordId};
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {itemType, itemId},
+  ];
 
   @override
   List<String> get customConstraints => [
+    "CHECK (item_type IN ('word', 'character'))",
+    "CHECK (id = item_type || ':' || item_id)",
     'CHECK (interval_days >= 0)',
     'CHECK (ease_factor >= 1.3)',
     'CHECK (successful_reviews >= 0 AND review_count >= successful_reviews AND revision >= 0)',
@@ -100,8 +108,8 @@ class SrsCards extends Table {
 @DataClassName('SrsReviewRow')
 class SrsReviews extends Table {
   TextColumn get id => text().withLength(min: 1)();
-  TextColumn get wordId =>
-      text().references(SrsCards, #wordId, onDelete: KeyAction.cascade)();
+  TextColumn get cardId =>
+      text().references(SrsCards, #id, onDelete: KeyAction.cascade)();
   TextColumn get rating => text().withLength(min: 1)();
   IntColumn get previousRevision => integer()();
   DateTimeColumn get reviewedAt => dateTime()();
@@ -235,7 +243,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -280,6 +288,28 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 10) {
         await migrator.createTable(examAttempts);
+      }
+      if (from >= 4 && from < 12) {
+        await customStatement(
+          'ALTER TABLE srs_reviews RENAME TO legacy_srs_reviews',
+        );
+        await customStatement(
+          'ALTER TABLE srs_cards RENAME TO legacy_srs_cards',
+        );
+        await migrator.createTable(srsCards);
+        await migrator.createTable(srsReviews);
+        await customStatement('''INSERT INTO srs_cards
+          (id, item_type, item_id, due_at, interval_days, ease_factor,
+           successful_reviews, review_count, revision, last_reviewed_at)
+          SELECT 'word:' || word_id, 'word', word_id, due_at, interval_days,
+           ease_factor, successful_reviews, review_count, revision, last_reviewed_at
+          FROM legacy_srs_cards''');
+        await customStatement('''INSERT INTO srs_reviews
+          (id, card_id, rating, previous_revision, reviewed_at, next_review_at)
+          SELECT id, 'word:' || word_id, rating, previous_revision, reviewed_at,
+           next_review_at FROM legacy_srs_reviews''');
+        await customStatement('DROP TABLE legacy_srs_reviews');
+        await customStatement('DROP TABLE legacy_srs_cards');
       }
     },
     beforeOpen: (_) async {

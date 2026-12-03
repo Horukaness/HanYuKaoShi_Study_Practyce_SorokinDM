@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../storage/app_database.dart';
+import '../characters/study_character.dart';
+import 'srs_target.dart';
 import 'srs_card.dart';
 import 'srs_overview.dart';
 import 'srs_repository.dart';
@@ -17,18 +19,39 @@ class LocalSrsRepository implements SrsRepository {
 
   @override
   Future<void> addWord(String wordId) async {
+    final word = await (_database.select(
+      _database.words,
+    )..where((row) => row.id.equals(wordId))).getSingleOrNull();
+    if (word == null) throw StateError('Слово отсутствует в словаре');
+    await _add(SrsTarget.word(wordId));
+  }
+
+  @override
+  Future<void> addCharacter(String characterId) async {
+    if (!studyCharacters.any((character) => character.id == characterId)) {
+      throw ArgumentError.value(characterId, 'characterId');
+    }
+    await _add(SrsTarget.character(characterId));
+  }
+
+  Future<void> _add(SrsTarget target) async {
     await _database
         .into(_database.srsCards)
         .insert(
-          SrsCardsCompanion.insert(wordId: wordId, dueAt: _clock().toUtc()),
-          onConflict: DoNothing(target: [_database.srsCards.wordId]),
+          SrsCardsCompanion.insert(
+            id: target.key,
+            itemType: target.type.name,
+            itemId: target.itemId,
+            dueAt: _clock().toUtc(),
+          ),
+          onConflict: DoNothing(target: [_database.srsCards.id]),
         );
   }
 
   @override
-  Stream<SrsCard?> watchCard(String wordId) =>
+  Stream<SrsCard?> watchCard(SrsTarget target) =>
       (_database.select(_database.srsCards)
-            ..where((card) => card.wordId.equals(wordId)))
+            ..where((card) => card.id.equals(target.key)))
           .watchSingleOrNull()
           .map((row) => row == null ? null : _toCard(row));
 
@@ -41,7 +64,7 @@ class LocalSrsRepository implements SrsRepository {
                 ..where((card) => card.dueAt.isSmallerOrEqualValue(now))
                 ..orderBy([
                   (card) => OrderingTerm.asc(card.dueAt),
-                  (card) => OrderingTerm.asc(card.wordId),
+                  (card) => OrderingTerm.asc(card.id),
                 ]))
               .get();
       final next =
@@ -63,16 +86,19 @@ class LocalSrsRepository implements SrsRepository {
 
   @override
   Future<SrsCard> review(SrsReview review) {
+    if (review.id.isEmpty || review.expectedRevision < 0) {
+      throw const SrsReviewConflict();
+    }
     return _database.transaction(() async {
       final previous = await (_database.select(
         _database.srsReviews,
       )..where((row) => row.id.equals(review.id))).getSingleOrNull();
       final row = await (_database.select(
         _database.srsCards,
-      )..where((row) => row.wordId.equals(review.wordId))).getSingleOrNull();
+      )..where((row) => row.id.equals(review.target.key))).getSingleOrNull();
       if (row == null) throw const SrsReviewConflict();
       if (previous != null) {
-        if (previous.wordId != review.wordId ||
+        if (previous.cardId != review.target.key ||
             previous.rating != review.rating.name ||
             previous.previousRevision != review.expectedRevision) {
           throw const SrsReviewConflict();
@@ -90,7 +116,7 @@ class LocalSrsRepository implements SrsRepository {
       );
       await (_database.update(
         _database.srsCards,
-      )..where((card) => card.wordId.equals(review.wordId))).write(
+      )..where((card) => card.id.equals(review.target.key))).write(
         SrsCardsCompanion(
           dueAt: Value(updated.dueAt),
           intervalDays: Value(updated.intervalDays),
@@ -106,7 +132,7 @@ class LocalSrsRepository implements SrsRepository {
           .insert(
             SrsReviewsCompanion.insert(
               id: review.id,
-              wordId: review.wordId,
+              cardId: review.target.key,
               rating: review.rating.name,
               previousRevision: review.expectedRevision,
               reviewedAt: review.reviewedAt.toUtc(),
@@ -118,7 +144,7 @@ class LocalSrsRepository implements SrsRepository {
   }
 
   SrsCard _toCard(SrsCardRow row) => SrsCard(
-    wordId: row.wordId,
+    target: SrsTarget(SrsItemType.values.byName(row.itemType), row.itemId),
     dueAt: row.dueAt.toUtc(),
     intervalDays: row.intervalDays,
     easeFactor: row.easeFactor,

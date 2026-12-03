@@ -5,6 +5,7 @@ import 'srs_overview.dart';
 import 'srs_repository.dart';
 import 'srs_review.dart';
 import 'srs_review_item.dart';
+import '../characters/character_trainer_screen.dart';
 
 class SrsSessionScreen extends StatefulWidget {
   const SrsSessionScreen({
@@ -75,7 +76,7 @@ class _SrsSessionScreenState extends State<SrsSessionScreen> {
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Повторение слов')),
+        appBar: AppBar(title: const Text('Повторение')),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -99,20 +100,24 @@ class _SrsSessionScreenState extends State<SrsSessionScreen> {
     final textTheme = Theme.of(context).textTheme;
     return [
       Text(
-        'Слово ${_index + 1} из ${widget.items.length} · HSK ${item.word.hskLevel}',
+        '${item.card.target.type.label} ${_index + 1} из ${widget.items.length}${item.level == null ? '' : ' · HSK ${item.level}'}',
       ),
       LinearProgressIndicator(value: _index / widget.items.length),
       const SizedBox(height: 24),
       Text(
-        item.word.hanzi,
+        item.character == null
+            ? item.hanzi
+            : '${item.pinyin}\n${item.translation}',
         locale: const Locale('zh', 'CN'),
         textAlign: TextAlign.center,
         style: textTheme.displayLarge,
       ),
       const SizedBox(height: 24),
       if (!_answerVisible) ...[
-        const Text(
-          'Вспомните пиньинь и перевод, затем откройте ответ.',
+        Text(
+          item.character == null
+              ? 'Вспомните пиньинь и перевод, затем откройте ответ.'
+              : 'Вспомните написание иероглифа и порядок черт, затем откройте ответ.',
           textAlign: TextAlign.center,
         ),
         FilledButton(
@@ -120,17 +125,36 @@ class _SrsSessionScreenState extends State<SrsSessionScreen> {
           child: const Text('Показать ответ'),
         ),
       ] else ...[
+        if (item.character != null) ...[
+          Text(
+            item.hanzi,
+            textAlign: TextAlign.center,
+            style: textTheme.displayLarge,
+          ),
+          OutlinedButton(
+            onPressed: _saving || _pendingReview != null || _conflict
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => CharacterTrainerScreen(
+                        initialCharacterId: item.character!.id,
+                      ),
+                    ),
+                  ),
+            child: const Text('Проверить написание'),
+          ),
+        ],
         Text(
-          item.word.pinyin,
+          item.pinyin,
           textAlign: TextAlign.center,
           style: textTheme.titleLarge,
         ),
         Text(
-          item.word.translation,
+          item.translation,
           textAlign: TextAlign.center,
           style: textTheme.bodyLarge,
         ),
-        for (final example in item.word.examples)
+        for (final example in item.examples)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -169,7 +193,7 @@ class _SrsSessionScreenState extends State<SrsSessionScreen> {
           ),
         ],
         if (_conflict) ...[
-          const Text('Расписание слова изменилось. Обновите очередь.'),
+          const Text('Расписание карточки изменилось. Обновите очередь.'),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('К очереди'),
@@ -182,7 +206,7 @@ class _SrsSessionScreenState extends State<SrsSessionScreen> {
   List<Widget> _buildSummary() => [
     Text('Занятие завершено', style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 16),
-    Text('Повторено слов: $_index'),
+    Text('Повторено карточек: $_index'),
     for (final rating in SrsRating.values)
       Text('${rating.label}: ${_ratings[rating] ?? 0}'),
     const SizedBox(height: 16),
@@ -208,7 +232,7 @@ class _SrsSessionScreenState extends State<SrsSessionScreen> {
         final overview = snapshot.data!;
         if (overview.dueCards.isNotEmpty) {
           return Text(
-            'Сейчас есть ещё ${overview.dueCards.length} слов для повторения',
+            'Сейчас есть ещё ${overview.dueCards.length} карточек для повторения',
           );
         }
         return Text(

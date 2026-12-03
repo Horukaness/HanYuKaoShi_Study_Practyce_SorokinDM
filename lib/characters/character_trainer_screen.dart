@@ -7,6 +7,9 @@ import 'handwriting_board.dart';
 import 'study_character.dart';
 import 'handwriting_repository.dart';
 import 'ink_stroke.dart';
+import '../srs/add_to_review_button.dart';
+import '../srs/srs_scope.dart';
+import '../srs/srs_target.dart';
 
 class CharacterTrainerScreen extends StatefulWidget {
   const CharacterTrainerScreen({
@@ -123,6 +126,11 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
+                AddToReviewButton(
+                  key: ValueKey(character.id),
+                  target: SrsTarget.character(character.id),
+                  repository: SrsScope.of(context),
+                ),
                 FutureBuilder<CharacterStrokes>(
                   key: ValueKey(character.id),
                   future: _strokes,

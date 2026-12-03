@@ -94,7 +94,7 @@ class ReminderSettingsScreen extends StatelessWidget {
                         controller.error == null &&
                         !controller.busy)
                       const Text(
-                        'Нет слов для повторения. Добавьте слова в SRS — напоминание появится автоматически.',
+                        'Нет карточек для повторения. Добавьте слова или иероглифы в SRS — напоминание появится автоматически.',
                       ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(

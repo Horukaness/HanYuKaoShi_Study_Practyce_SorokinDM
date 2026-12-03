@@ -261,8 +261,8 @@ class _HomeScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.repeat),
-                    title: const Text('Повторение слов'),
-                    subtitle: const Text('Очередь SRS'),
+                    title: const Text('Повторение'),
+                    subtitle: const Text('Слова и иероглифы в SRS'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(

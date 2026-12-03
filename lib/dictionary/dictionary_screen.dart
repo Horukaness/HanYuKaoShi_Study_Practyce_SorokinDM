@@ -1,3 +1,5 @@
+import '../srs/srs_target.dart';
+
 import 'package:flutter/material.dart';
 
 import 'word.dart';
@@ -109,7 +111,10 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        AddToReviewButton(wordId: word.id, repository: SrsScope.of(context)),
+        AddToReviewButton(
+          target: SrsTarget.word(word.id),
+          repository: SrsScope.of(context),
+        ),
         if (word.examples.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text('Примеры предложений', style: theme.textTheme.titleMedium),

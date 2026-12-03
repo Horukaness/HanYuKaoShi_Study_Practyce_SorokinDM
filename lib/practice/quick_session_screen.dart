@@ -84,10 +84,10 @@ class _QuickSessionScreenState extends State<QuickSessionScreen>
   Future<List<SrsReviewItem>> _remaining(QuickSessionPlan plan) async {
     final items = <SrsReviewItem>[];
     for (final item in plan.reviews) {
-      final card = await widget.srs.watchCard(item.word.id).first;
+      final card = await widget.srs.watchCard(item.card.target).first;
       if (card == null) throw StateError('Слово больше недоступно');
       if (card.revision <= item.card.revision) {
-        items.add(SrsReviewItem(word: item.word, card: card));
+        items.add(SrsReviewItem(word: item.word!, card: card));
       }
     }
     return items;

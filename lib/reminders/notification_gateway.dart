@@ -21,7 +21,7 @@ class AndroidNotificationGateway implements NotificationGateway {
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'hanyu_srs',
-      'Повторение слов',
+      'Повторение слов и иероглифов',
       channelDescription: 'Напоминания о ближайшем повторении SRS',
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
@@ -88,7 +88,7 @@ class AndroidNotificationGateway implements NotificationGateway {
     await _plugin.zonedSchedule(
       id: _reminderId,
       title: 'Пора повторить китайские слова',
-      body: 'В очереди SRS есть слова для повторения. Откройте занятие.',
+      body: 'В очереди SRS есть карточки для повторения. Откройте занятие.',
       scheduledDate: timezone.TZDateTime.from(date.toUtc(), timezone.UTC),
       notificationDetails: _details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

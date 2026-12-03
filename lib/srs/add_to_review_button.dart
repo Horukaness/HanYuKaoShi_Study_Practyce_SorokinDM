@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'srs_card.dart';
 import 'srs_date_format.dart';
 import 'srs_repository.dart';
+import 'srs_target.dart';
 
 class AddToReviewButton extends StatefulWidget {
   const AddToReviewButton({
     super.key,
-    required this.wordId,
+    required this.target,
     required this.repository,
   });
 
-  final String wordId;
+  final SrsTarget target;
   final SrsRepository repository;
 
   @override
@@ -26,15 +27,15 @@ class _AddToReviewButtonState extends State<AddToReviewButton> {
   @override
   void initState() {
     super.initState();
-    _card = widget.repository.watchCard(widget.wordId);
+    _card = widget.repository.watchCard(widget.target);
   }
 
   @override
   void didUpdateWidget(AddToReviewButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.wordId != widget.wordId ||
+    if (oldWidget.target != widget.target ||
         oldWidget.repository != widget.repository) {
-      _card = widget.repository.watchCard(widget.wordId);
+      _card = widget.repository.watchCard(widget.target);
       _adding = false;
       _failed = false;
     }
@@ -42,24 +43,28 @@ class _AddToReviewButtonState extends State<AddToReviewButton> {
 
   Future<void> _add() async {
     if (_adding) return;
-    final wordId = widget.wordId;
+    final target = widget.target;
     setState(() {
       _adding = true;
       _failed = false;
     });
     try {
-      await widget.repository.addWord(wordId);
+      if (target.type == SrsItemType.word) {
+        await widget.repository.addWord(target.itemId);
+      } else {
+        await widget.repository.addCharacter(target.itemId);
+      }
     } catch (_) {
-      if (mounted && widget.wordId == wordId) setState(() => _failed = true);
+      if (mounted && widget.target == target) setState(() => _failed = true);
     } finally {
-      if (mounted && widget.wordId == wordId) setState(() => _adding = false);
+      if (mounted && widget.target == target) setState(() => _adding = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<SrsCard?>(
-      key: ValueKey(widget.wordId),
+      key: ValueKey(widget.target),
       stream: _card,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -69,7 +74,7 @@ class _AddToReviewButtonState extends State<AddToReviewButton> {
               TextButton(
                 onPressed: () {
                   setState(() {
-                    _card = widget.repository.watchCard(widget.wordId);
+                    _card = widget.repository.watchCard(widget.target);
                   });
                 },
                 child: const Text('Повторить'),
@@ -100,7 +105,7 @@ class _AddToReviewButtonState extends State<AddToReviewButton> {
               label: Text(_adding ? 'Добавление…' : 'В повторение'),
             ),
             if (_failed)
-              const Text('Не удалось добавить слово. Попробуйте ещё раз.'),
+              const Text('Не удалось добавить материал. Попробуйте ещё раз.'),
           ],
         );
       },

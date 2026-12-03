@@ -1,6 +1,8 @@
+import 'srs_target.dart';
+
 class SrsCard {
   const SrsCard({
-    required this.wordId,
+    required this.target,
     required this.dueAt,
     required this.intervalDays,
     required this.easeFactor,
@@ -10,7 +12,7 @@ class SrsCard {
     this.lastReviewedAt,
   });
 
-  final String wordId;
+  final SrsTarget target;
   final DateTime dueAt;
   final double intervalDays;
   final double easeFactor;

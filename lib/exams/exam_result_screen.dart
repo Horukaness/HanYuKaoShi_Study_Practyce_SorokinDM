@@ -72,7 +72,13 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
   ExamSession get session => widget.session;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Результат экзамена')),
+    appBar: AppBar(
+      title: Text(
+        session.paper.isSectionPractice
+            ? 'Результат тренировки'
+            : 'Результат экзамена',
+      ),
+    ),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(

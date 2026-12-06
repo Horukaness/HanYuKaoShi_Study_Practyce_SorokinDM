@@ -116,7 +116,9 @@ class ExamSession {
       selectedAnswer: answers.map((a) => a.selectedAnswer).join('\n'),
       correctAnswer: answers.map((a) => a.correctAnswer).join('\n'),
       completedAt: _finishedAt!,
-      exerciseType: ExerciseType.mockExam,
+      exerciseType: paper.isSectionPractice
+          ? ExerciseType.examSection
+          : ExerciseType.mockExam,
       answers: answers,
     );
   }

@@ -117,7 +117,7 @@ class _ExamStatisticsScreenState extends State<ExamStatisticsScreen> {
                                         ? 'Первая попытка этого варианта'
                                         : 'Изменение: ${entry.change! > 0 ? '+' : ''}${entry.change!.toStringAsFixed(0)} баллов',
                                   ),
-                                  if (entry.kind == AttemptKind.fullExam)
+                                  if (entry.hasSavedPaper)
                                     TextButton(
                                       onPressed: () =>
                                           Navigator.of(context).push<void>(

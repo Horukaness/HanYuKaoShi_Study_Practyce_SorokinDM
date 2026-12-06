@@ -14,7 +14,8 @@ class ExerciseResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (result.exerciseType == ExerciseType.mockExam) {
+    if (result.exerciseType == ExerciseType.mockExam ||
+        result.exerciseType == ExerciseType.examSection) {
       return ExamSavedResultScreen(attemptId: result.id);
     }
     if (result.exerciseType == ExerciseType.readingExam) {

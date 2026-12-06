@@ -7,6 +7,8 @@ enum ExamSection {
   final String label;
 }
 
+enum ExamMode { full, sectionPractice }
+
 class ExamOption {
   const ExamOption({required this.text, this.image});
   final String text;
@@ -83,6 +85,8 @@ class ExamPaper {
     required this.level,
     required this.duration,
     required List<ExamQuestion> questions,
+    this.mode = ExamMode.full,
+    this.practiceSection,
   }) : questions = List.unmodifiable(questions);
 
   final String id;
@@ -91,8 +95,11 @@ class ExamPaper {
   final int level;
   final Duration duration;
   final List<ExamQuestion> questions;
+  final ExamMode mode;
+  final ExamSection? practiceSection;
+  bool get isSectionPractice => mode == ExamMode.sectionPractice;
 
-  Map<ExamSection, int> get expectedCounts => switch (level) {
+  Map<ExamSection, int> get requiredCounts => switch (level) {
     1 => {ExamSection.listening: 20, ExamSection.reading: 20},
     2 => {ExamSection.listening: 35, ExamSection.reading: 25},
     3 => {
@@ -102,6 +109,45 @@ class ExamPaper {
     },
     _ => {},
   };
+
+  Map<ExamSection, int> get expectedCounts {
+    if (!isSectionPractice) return requiredCounts;
+    final section = practiceSection;
+    return section == null ? {} : {section: sectionQuestions(section).length};
+  }
+
+  List<int> partSizes(ExamSection section) => switch ((level, section)) {
+    (1, ExamSection.listening) ||
+    (1, ExamSection.reading) => const [5, 5, 5, 5],
+    (2, ExamSection.listening) => const [10, 10, 10, 5],
+    (2, ExamSection.reading) => const [5, 5, 5, 10],
+    _ => const [],
+  };
+
+  int get requiredTotal =>
+      requiredCounts.values.fold(0, (total, count) => total + count);
+
+  ExamPaper sectionPractice(ExamSection section) {
+    if (isSectionPractice ||
+        level > 2 ||
+        !requiredCounts.containsKey(section)) {
+      throw ArgumentError.value(section, 'section');
+    }
+    return ExamPaper(
+      id: '$id-${section.name}-practice',
+      version: '$version-${section.name}-practice',
+      title: 'HSK $level · ${section.label}',
+      level: level,
+      duration: Duration(
+        minutes: section == ExamSection.listening
+            ? (level == 2 ? 25 : 15)
+            : (level == 2 ? 22 : 17),
+      ),
+      questions: sectionQuestions(section).toList(),
+      mode: ExamMode.sectionPractice,
+      practiceSection: section,
+    );
+  }
 
   Iterable<ExamQuestion> sectionQuestions(ExamSection section) =>
       questions.where((q) => q.section == section);
@@ -120,10 +166,17 @@ class ExamPaper {
     if (id.isEmpty ||
         version.isEmpty ||
         title.isEmpty ||
-        expectedCounts.isEmpty) {
+        requiredCounts.isEmpty ||
+        (isSectionPractice &&
+            (!requiredCounts.containsKey(practiceSection) || level > 2)) ||
+        (!isSectionPractice && practiceSection != null)) {
       problems.add('Не заполнено описание экзамена.');
     }
-    final minutes = {1: 35, 2: 50, 3: 85}[level];
+    final minutes = isSectionPractice
+        ? (level == 2
+              ? (practiceSection == ExamSection.listening ? 25 : 22)
+              : (practiceSection == ExamSection.listening ? 15 : 17))
+        : {1: 35, 2: 50, 3: 85}[level];
     if (duration != Duration(minutes: minutes ?? 0)) {
       problems.add('Неверная продолжительность экзамена.');
     }
@@ -134,14 +187,20 @@ class ExamPaper {
           '${entry.key.label}: требуется ${entry.value}, найдено $actual.',
         );
       }
-      if (level == 1) {
-        for (var part = 1; part <= 4; part++) {
-          if (sectionQuestions(entry.key).where((q) => q.part == part).length !=
-              5) {
-            problems.add(
-              '${entry.key.label}, часть $part: требуется 5 заданий.',
-            );
-          }
+      if (isSectionPractice &&
+          (actual == 0 || actual > (requiredCounts[entry.key] ?? 0))) {
+        problems.add('Неверное количество заданий тренировки.');
+      }
+      final sizes = partSizes(entry.key);
+      for (var index = 0; index < sizes.length; index++) {
+        final part = index + 1;
+        final count = sectionQuestions(entry.key)
+            .where((q) => q.part == part)
+            .length;
+        if (isSectionPractice ? count > sizes[index] : count != sizes[index]) {
+          problems.add(
+            '${entry.key.label}, часть $part: требуется ${sizes[index]} заданий.',
+          );
         }
       }
     }
@@ -151,7 +210,7 @@ class ExamPaper {
           !ids.add(q.id) ||
           !expectedCounts.containsKey(q.section) ||
           q.part < 1 ||
-          (level == 1 && q.part > 4) ||
+          (level <= 2 && q.part > 4) ||
           q.instruction.isEmpty ||
           q.options.length < 2 ||
           q.options.any((o) => o.text.isEmpty) ||
@@ -160,6 +219,27 @@ class ExamPaper {
           q.correctIndex >= q.options.length ||
           q.explanation.isEmpty) {
         problems.add('Неверное описание задания ${q.id}.');
+      }
+      if (level == 2) {
+        final pictureChoice =
+            (q.section == ExamSection.listening && q.part == 2) ||
+            (q.section == ExamSection.reading && q.part == 1);
+        final judgement =
+            (q.section == ExamSection.listening && q.part == 1) ||
+            (q.section == ExamSection.reading && q.part == 3);
+        if ((q.section == ExamSection.reading && q.prompt.isEmpty) ||
+            (pictureChoice &&
+                (q.options.length < 5 ||
+                    q.options.any((option) => option.image == null))) ||
+            (judgement && q.options.length != 2) ||
+            (q.section == ExamSection.listening &&
+                q.part == 1 &&
+                q.image == null) ||
+            (q.section == ExamSection.listening &&
+                q.part >= 3 &&
+                q.options.length != 3)) {
+          problems.add('Неверный формат задания HSK 2: ${q.id}.');
+        }
       }
       if (q.section == ExamSection.listening &&
           (q.audio == null || q.audio!.isEmpty)) {
@@ -183,6 +263,8 @@ class ExamPaper {
   Map<String, dynamic> toJson() => {
     'schema': 1,
     'scoring': 'equal-section-v1',
+    'mode': mode.name,
+    'practiceSection': practiceSection?.name,
     'id': id,
     'version': version,
     'title': title,
@@ -206,6 +288,10 @@ class ExamPaper {
             (q) => ExamQuestion.fromJson(Map<String, dynamic>.from(q as Map)),
           )
           .toList(),
+      mode: ExamMode.values.byName(json['mode'] as String? ?? 'full'),
+      practiceSection: json['practiceSection'] == null
+          ? null
+          : ExamSection.values.byName(json['practiceSection'] as String),
     );
     paper.validate();
     return paper;

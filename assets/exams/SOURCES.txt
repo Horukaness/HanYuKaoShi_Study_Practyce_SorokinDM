@@ -8,3 +8,12 @@ Voice: Microsoft Edge zh-CN-XiaoxiaoNeural, rate -10%; authoring utility https:/
 Speech synthesis is used for this training variant; the recordings are not official HSK audio or human reference recordings.
 The speech authoring utility is not a dependency of the Android app. Playback works offline.
 The score is calculated for training: 100 points per section, 200 total.
+
+HSK 2.0 Level 2 section practice, 2026-12-04.
+Structure reference: https://www.chinesetest.cn/userfiles/file/HSKTest.pdf (HSK Level II).
+Full paper specification: 35 listening items (10/10/10/5), 25 reading items (5/5/5/10), 50 minutes.
+Eight original listening questions and eight original reading questions cover the eight parts.
+The full paper is intentionally incomplete; the app offers section practice and requires 60 valid items to start a full attempt.
+Listening uses Microsoft Edge zh-CN-XiaoxiaoNeural and zh-CN-YunxiNeural, rate -10%.
+Dialogue speakers are synthesized separately; MPEG audio frames are joined in spoken order and the full item is repeated twice.
+Images are reused from the original illustrations listed above. No official HSK questions, pictures or recordings are copied.

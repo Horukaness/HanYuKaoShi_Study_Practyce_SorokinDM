@@ -72,6 +72,7 @@ class LocalExamReviewRepository implements ExamReviewRepository {
           !{
             ExerciseType.readingExam.name,
             ExerciseType.mockExam.name,
+            ExerciseType.examSection.name,
           }.contains(row.exerciseType)) {
         throw StateError('Результат экзамена не найден');
       }

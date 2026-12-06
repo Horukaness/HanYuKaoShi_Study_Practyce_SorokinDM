@@ -16,6 +16,7 @@ class ExamStatisticsEntry {
     required this.completedAt,
     required this.sections,
     this.previousScore,
+    this.hasSavedPaper = false,
   });
 
   final String attemptId;
@@ -25,6 +26,7 @@ class ExamStatisticsEntry {
   final DateTime completedAt;
   final List<ExamSectionScore> sections;
   final double? previousScore;
+  final bool hasSavedPaper;
   double get score =>
       sections.fold(0, (total, section) => total + section.score);
   int get maximum =>
@@ -47,7 +49,7 @@ class LocalExamStatisticsRepository implements ExamStatisticsRepository {
     SELECT r.id, r.lesson_id, r.content_version, r.exercise_type, r.completed_at,
       r.correct_count, r.question_count, a.session_json
     FROM exercise_results r LEFT JOIN exam_attempts a ON a.id = r.id AND a.status = 'completed'
-    WHERE r.exercise_type IN ('mockExam', 'readingExam')
+    WHERE r.exercise_type IN ('mockExam', 'readingExam', 'examSection')
     ORDER BY r.completed_at ASC, r.rowid ASC''',
         readsFrom: {_database.exerciseResults, _database.examAttempts},
       )
@@ -64,7 +66,8 @@ class LocalExamStatisticsRepository implements ExamStatisticsRepository {
           final lesson = row.read<String>('lesson_id');
           final key = '${type.name}/$lesson/$version';
           late ExamStatisticsEntry entry;
-          if (type == ExerciseType.mockExam) {
+          if (type == ExerciseType.mockExam ||
+              type == ExerciseType.examSection) {
             final json = row.readNullable<String>('session_json');
             if (json == null) {
               throw const FormatException('Нет сохранённого варианта экзамена');
@@ -75,17 +78,19 @@ class LocalExamStatisticsRepository implements ExamStatisticsRepository {
             if (!session.isFinished ||
                 session.id != id ||
                 session.paper.version != version ||
-                session.paper.id != lesson) {
+                session.paper.id != lesson ||
+                session.result.exerciseType != type) {
               throw const FormatException('Результат не соответствует попытке');
             }
             entry = ExamStatisticsEntry(
               attemptId: id,
               title: session.paper.title,
               level: session.paper.level,
-              kind: AttemptKind.fullExam,
+              kind: AttemptKind.forType(type),
               completedAt: session.finishedAt!,
               sections: List.unmodifiable(session.scores),
               previousScore: previous[key],
+              hasSavedPaper: true,
             );
           } else {
             final count = row.read<int>('question_count');

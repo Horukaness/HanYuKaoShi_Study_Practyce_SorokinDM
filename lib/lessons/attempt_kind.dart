@@ -10,7 +10,7 @@ enum AttemptKind {
 
   static AttemptKind forType(ExerciseType type) => switch (type) {
     ExerciseType.mockExam => fullExam,
-    ExerciseType.readingExam => examSection,
+    ExerciseType.readingExam || ExerciseType.examSection => examSection,
     _ => exercise,
   };
 }

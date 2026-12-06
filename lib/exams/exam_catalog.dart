@@ -1,5 +1,6 @@
 import 'exam_paper.dart';
 import 'hsk1_reading.dart';
+import 'hsk2_exam.dart';
 
 final hsk1ExamPaper = ExamPaper(
   id: 'hsk1-exam',
@@ -373,4 +374,4 @@ ExamQuestion _readingQuestion(int index) {
   );
 }
 
-final examPapers = List<ExamPaper>.unmodifiable([hsk1ExamPaper]);
+final examPapers = List<ExamPaper>.unmodifiable([hsk1ExamPaper, hsk2ExamPaper]);

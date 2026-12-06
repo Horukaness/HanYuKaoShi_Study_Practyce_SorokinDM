@@ -63,6 +63,7 @@ class ReadingResultAnalysis {
     if (!{
       ExerciseType.readingExam,
       ExerciseType.mockExam,
+      ExerciseType.examSection,
     }.contains(result.exerciseType)) {
       throw ArgumentError('Нужен результат экзамена');
     }

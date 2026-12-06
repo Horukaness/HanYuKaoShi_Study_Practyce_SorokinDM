@@ -25,7 +25,7 @@ class ExamCatalogScreen extends StatelessWidget {
             child: ListTile(
               title: Text(paper.title),
               subtitle: Text(
-                '${paper.questions.length} заданий · ${paper.duration.inMinutes} минут',
+                '${paper.requiredTotal} заданий · ${paper.duration.inMinutes} минут\nПодготовлено: ${paper.questions.length}',
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push<void>(
@@ -69,9 +69,16 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       _opening = true;
       _error = null;
     });
+    String? materialMessage;
     try {
       final repository = ExamStoreScope.of(context);
       final pending = await (_pending ?? repository.draft(paper.id));
+      if (pending == null &&
+          !paper.isSectionPractice &&
+          paper.questions.length != paper.requiredTotal) {
+        materialMessage =
+            'Для полного экзамена нужны ${paper.requiredTotal} заданий. Сейчас подготовлено ${paper.questions.length}. Пока можно пройти тренировки разделов.';
+      }
       if (pending == null ||
           (!pending.isFinished &&
               pending.remaining(DateTime.now()) > Duration.zero)) {
@@ -93,8 +100,8 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
           builder: (context) => AlertDialog(
             scrollable: true,
             title: const Text('Не удалось открыть экзамен'),
-            content: const Text(
-              'Не удалось загрузить задания, аудиозаписи или сохранённую попытку. Закройте окно и попробуйте ещё раз.',
+            content: Text(
+              materialMessage ?? 'Не удалось загрузить задания, аудиозаписи или сохранённую попытку. Закройте окно и попробуйте ещё раз.',
             ),
             actions: [
               TextButton(
@@ -163,9 +170,31 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              '${paper.questions.length} заданий · ${paper.duration.inMinutes} минут',
+              paper.isSectionPractice
+                  ? 'Тренировка раздела · ${paper.questions.length} заданий · ${paper.duration.inMinutes} минут'
+                  : '${paper.requiredTotal} заданий · ${paper.duration.inMinutes} минут\nПодготовлено: ${paper.questions.length} из ${paper.requiredTotal}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (paper.level == 2 && !paper.isSectionPractice) ...[
+              const Text(
+                'Тренировки разделов доступны на подготовленных заданиях. Полный экзамен запускается после наполнения всех частей.',
+              ),
+              for (final section in paper.requiredCounts.keys)
+                FilledButton.tonal(
+                  onPressed: _opening || paper.sectionQuestions(section).isEmpty
+                      ? null
+                      : () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => ExamDetailsScreen(
+                              paper: paper.sectionPractice(section),
+                            ),
+                          ),
+                        ),
+                  child: Text(
+                    'Тренировка: ${section.label} · ${paper.sectionQuestions(section).length} заданий',
+                  ),
+                ),
+            ],
             for (final entry in paper.expectedCounts.entries)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -173,7 +202,7 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
                   ListTile(
                     title: Text(entry.key.label),
                     subtitle: Text(
-                      '${entry.value} заданий · 100 учебных баллов',
+                      '${paper.sectionQuestions(entry.key).length}${paper.isSectionPractice ? '' : ' из ${entry.value}'} заданий · 100 учебных баллов',
                     ),
                   ),
                   for (final part
@@ -190,14 +219,14 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
                         bottom: 8,
                       ),
                       child: Text(
-                        'Часть $part: ${paper.sectionQuestions(entry.key).where((q) => q.part == part).length} заданий. ${paper.sectionQuestions(entry.key).firstWhere((q) => q.part == part).instruction}',
+                        'Часть $part: ${paper.sectionQuestions(entry.key).where((q) => q.part == part).length}${!paper.isSectionPractice && paper.partSizes(entry.key).length >= part ? ' из ${paper.partSizes(entry.key)[part - 1]}' : ''} заданий. ${paper.sectionQuestions(entry.key).firstWhere((q) => q.part == part).instruction}',
                       ),
                     ),
                 ],
               ),
-            const Text(
+            Text(
               'Авторские учебные задания. Аудио озвучено синтезом речи; каждое задание прочитано дважды. '
-              'Общий тренировочный балл — до 200. Результат не является официальной оценкой HSK.',
+              'Общий тренировочный балл — до ${paper.expectedCounts.length * 100}. Результат не является официальной оценкой HSK.',
             ),
             const SizedBox(height: 16),
             if (_error != null) Text(_error!),
@@ -239,12 +268,16 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
                         _opening
                             ? 'Открытие экзамена…'
                             : pending == null
-                            ? 'Начать экзамен'
+                            ? (paper.isSectionPractice
+                                  ? 'Начать тренировку'
+                                  : 'Начать полный экзамен')
                             : pending.isFinished ||
                                   pending.remaining(DateTime.now()) ==
                                       Duration.zero
                             ? 'Сохранить результат'
-                            : 'Продолжить экзамен',
+                            : (paper.isSectionPractice
+                                  ? 'Продолжить тренировку'
+                                  : 'Продолжить экзамен'),
                       ),
                     ),
                     if (pending != null || snapshot.hasError)
@@ -273,11 +306,15 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
               },
             ),
             const SizedBox(height: 16),
-            const Text('Пример задания чтения'),
-            ExamQuestionView(
-              question: paper.sectionQuestions(ExamSection.reading).first,
-              enabled: false,
-            ),
+            if (paper.questions.isNotEmpty) ...[
+              const Text('Пример задания'),
+              ExamQuestionView(
+                question: paper.sectionQuestions(ExamSection.reading).isEmpty
+                    ? paper.questions.first
+                    : paper.sectionQuestions(ExamSection.reading).first,
+                enabled: false,
+              ),
+            ],
           ],
         ),
       ),

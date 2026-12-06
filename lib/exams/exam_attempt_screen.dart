@@ -89,7 +89,11 @@ class _ExamAttemptScreenState extends State<ExamAttemptScreen>
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Завершить экзамен?'),
+        title: Text(
+          _session.paper.isSectionPractice
+              ? 'Завершить тренировку?'
+              : 'Завершить экзамен?',
+        ),
         content: Text(
           'Без ответа: ${_session.paper.questions.length - _session.answeredCount}. После завершения ответы изменить нельзя.',
         ),
@@ -133,7 +137,11 @@ class _ExamAttemptScreenState extends State<ExamAttemptScreen>
     return PopScope(
       canPop: !_controller.busy,
       child: Scaffold(
-        appBar: AppBar(title: Text('HSK ${session.paper.level} · $clock')),
+        appBar: AppBar(
+          title: Text(
+            '${session.paper.isSectionPractice ? 'Тренировка · ' : ''}HSK ${session.paper.level} · $clock',
+          ),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -250,7 +258,11 @@ class _ExamAttemptScreenState extends State<ExamAttemptScreen>
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: _controller.busy ? null : _confirmFinish,
-                      child: const Text('Завершить экзамен'),
+                      child: Text(
+                        session.paper.isSectionPractice
+                            ? 'Завершить тренировку'
+                            : 'Завершить экзамен',
+                      ),
                     ),
                   ],
                 ],

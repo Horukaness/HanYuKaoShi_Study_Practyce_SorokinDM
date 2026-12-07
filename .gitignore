@@ -41,3 +41,9 @@ app.*.map.json
 *.sqlite-shm
 *.sqlite-wal
 *.sqlite-journal
+
+server/**/bin/
+server/**/obj/
+server/**/appsettings.Local.json
+server/**/*.pfx
+server/**/*.user

@@ -3,22 +3,33 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HanYuKaoShi.Api.Accounts;
 using HanYuKaoShi.Api.Http;
+using HanYuKaoShi.Api.Sessions;
 using HanYuKaoShi.Api.Storage;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
+var migrate = args.Contains("--migrate");
+var applicationArgs = args.Where(argument => argument != "--migrate").ToArray();
+var builder = WebApplication.CreateBuilder(applicationArgs);
 var configurationPath = Environment.GetEnvironmentVariable("HANYU_CONFIG");
 if (!string.IsNullOrWhiteSpace(configurationPath))
     builder.Configuration.AddJsonFile(Path.GetFullPath(configurationPath), optional: false, reloadOnChange: false);
-builder.Configuration.AddEnvironmentVariables().AddCommandLine(args);
+builder.Configuration.AddEnvironmentVariables().AddCommandLine(applicationArgs);
 var connection = builder.Configuration.GetConnectionString("Hanyu")
     ?? throw new InvalidOperationException("Не задано подключение ConnectionStrings:Hanyu.");
 
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
-builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(connection));
+builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(connection,
+    postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "api")));
+builder.Services.AddOptions<AuthSessionOptions>().BindConfiguration("Sessions").ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddScoped<AccountRepository>();
+builder.Services.AddScoped<SessionService>();
+builder.Services.AddAuthentication(SessionAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, _ => { });
+builder.Services.AddAuthorizationBuilder().AddPolicy("ContentAdmin", policy => policy.RequireRole("content_admin"));
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -44,6 +55,13 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+if (migrate)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ApiDbContext>().Database.MigrateAsync();
+    return;
+}
+
 app.UseExceptionHandler();
 app.Use(async (context, next) =>
 {
@@ -55,14 +73,20 @@ app.Use(async (context, next) =>
         return;
     }
     context.Response.Headers.CacheControl = "no-store";
+    context.Response.OnStarting(() =>
+    {
+        if (context.Response.StatusCode == 401) context.Response.Headers.WWWAuthenticate = "Bearer";
+        return Task.CompletedTask;
+    });
     await next(context);
 });
 app.UseRateLimiter();
-
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapGet("/health", async (ApiDbContext database, CancellationToken cancellationToken) =>
     await database.Database.CanConnectAsync(cancellationToken)
         ? Results.Ok(new { status = "ok", database = "available" })
         : Results.Problem(statusCode: 503, title: "База данных недоступна."));
 app.MapAccountEndpoints();
-
+app.MapProfileEndpoints();
 app.Run();

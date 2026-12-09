@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HanYuKaoShi.Api.Accounts;
+using HanYuKaoShi.Api.Content;
 using HanYuKaoShi.Api.Http;
 using HanYuKaoShi.Api.Sessions;
 using HanYuKaoShi.Api.Storage;
@@ -26,6 +27,7 @@ builder.Services.AddOptions<AuthSessionOptions>().BindConfiguration("Sessions").
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddScoped<AccountRepository>();
+builder.Services.AddScoped<ContentRepository>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddAuthentication(SessionAuthenticationHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, _ => { });
@@ -89,4 +91,5 @@ app.MapGet("/health", async (ApiDbContext database, CancellationToken cancellati
         : Results.Problem(statusCode: 503, title: "База данных недоступна."));
 app.MapAccountEndpoints();
 app.MapProfileEndpoints();
+app.MapContentEndpoints();
 app.Run();

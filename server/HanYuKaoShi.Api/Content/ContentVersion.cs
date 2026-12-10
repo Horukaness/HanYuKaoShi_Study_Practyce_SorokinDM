@@ -36,3 +36,10 @@ public sealed class ContentPayloadRow
 {
     public string Payload { get; set; } = "";
 }
+
+public sealed class ContentPackageRow
+{
+    public Guid Id { get; set; }
+    public string Payload { get; set; } = "";
+    public string Sha256 { get; set; } = "";
+}

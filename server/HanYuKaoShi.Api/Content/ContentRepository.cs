@@ -75,4 +75,15 @@ public sealed class ContentRepository(ApiDbContext database)
         await transaction.CommitAsync(cancellationToken);
         return new ContentManifest(row.ToVersion(), files, identities);
     }
+
+    public async Task<ContentPackageRow?> Package(Guid versionId, Guid? actor, CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.BeginApiTransaction(actor, cancellationToken);
+        var package = await database.Database.SqlQuery<ContentPackageRow>($"""
+            SELECT id AS "Id", frozen_payload::text AS "Payload", manifest_sha256 AS "Sha256"
+            FROM hanyu.content_version WHERE id = {versionId} AND status IN ('published', 'archived')
+            """).SingleOrDefaultAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return package;
+    }
 }

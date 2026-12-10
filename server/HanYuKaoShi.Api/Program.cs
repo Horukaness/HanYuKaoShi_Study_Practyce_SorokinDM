@@ -28,6 +28,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddScoped<AccountRepository>();
 builder.Services.AddScoped<ContentRepository>();
+builder.Services.AddOptions<ContentStorageOptions>().BindConfiguration("Content");
+builder.Services.AddSingleton<ContentFileStore>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddAuthentication(SessionAuthenticationHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, _ => { });

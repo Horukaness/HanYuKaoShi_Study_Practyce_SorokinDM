@@ -69,15 +69,19 @@ class ReminderController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _synchronize() async {
     settings = await repository.load();
+    if (_disposed) return;
     nextDate = null;
     permissionGranted = await notifications.isAllowed();
+    if (_disposed) return;
     await notifications.cancel();
+    if (_disposed) return;
     if (!settings!.enabled || !permissionGranted) return;
     final date = nextReminderDate(
       now: _clock(),
       dueAt: await repository.firstDue(),
       settings: settings!,
     );
+    if (_disposed) return;
     if (date != null) {
       await notifications.schedule(date);
       nextDate = date;
@@ -117,5 +121,11 @@ class ReminderController extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_subscription?.cancel());
     super.dispose();
+  }
+
+  Future<void> shutdown() async {
+    dispose();
+    await _tail;
+    await notifications.cancel();
   }
 }

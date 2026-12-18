@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../storage/app_database.dart';
+import '../progress/learning_queue.dart';
 import 'reminder_settings.dart';
 
 abstract interface class ReminderRepository {
@@ -30,15 +31,19 @@ class LocalReminderRepository implements ReminderRepository {
 
   @override
   Future<void> save(ReminderSettings settings) async {
-    await _database
-        .into(_database.reminderPreferences)
-        .insertOnConflictUpdate(
-          ReminderPreferencesCompanion.insert(
-            enabled: Value(settings.enabled),
-            hour: Value(settings.hour),
-            minute: Value(settings.minute),
-          ),
-        );
+    await _database.transaction(() async {
+      await _database
+          .into(_database.reminderPreferences)
+          .insertOnConflictUpdate(
+            ReminderPreferencesCompanion.insert(
+              id: const Value(1),
+              enabled: Value(settings.enabled),
+              hour: Value(settings.hour),
+              minute: Value(settings.minute),
+            ),
+          );
+      await LearningQueue(_database).settings();
+    });
   }
 
   SimpleSelectStatement<SrsCards, SrsCardRow> _firstQuery() =>

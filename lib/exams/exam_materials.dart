@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'dart:io';
+
 import 'exam_paper.dart';
 
 class ExamMaterials {
@@ -12,7 +14,11 @@ class ExamMaterials {
         .whereType<String>()
         .toSet();
     for (final path in paper.assets) {
-      final bytes = await (bundle ?? rootBundle).load(path);
+      final bytes = Uri.tryParse(path)?.scheme == 'file'
+          ? ByteData.sublistView(
+              await File.fromUri(Uri.parse(path)).readAsBytes(),
+            )
+          : await (bundle ?? rootBundle).load(path);
       if (bytes.lengthInBytes == 0) {
         throw FormatException('Пустой медиафайл: $path');
       }

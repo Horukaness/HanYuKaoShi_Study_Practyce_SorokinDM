@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'word.dart';
 import '../srs/add_to_review_button.dart';
 import '../srs/srs_scope.dart';
+import '../practice/audio_prompt.dart';
 
 class DictionaryScreen extends StatefulWidget {
   const DictionaryScreen({
@@ -111,6 +112,8 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
           ),
         ),
         const SizedBox(height: 16),
+        if (word.audioPath case final audio?)
+          AudioPrompt(asset: audio, onHeard: () {}),
         AddToReviewButton(
           target: SrsTarget.word(word.id),
           repository: SrsScope.of(context),

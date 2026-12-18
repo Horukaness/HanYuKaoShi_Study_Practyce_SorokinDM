@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'dictionary_menu.dart';
 import 'word.dart';
 import 'word_repository.dart';
+import '../content/content_scope.dart';
 
 class DictionaryPage extends StatefulWidget {
   const DictionaryPage({super.key, required this.repository});
@@ -15,6 +16,18 @@ class DictionaryPage extends StatefulWidget {
 
 class _DictionaryPageState extends State<DictionaryPage> {
   late Future<List<Word>> _words;
+  String? _version;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final version =
+        ContentScope.maybeOf(context)?.catalog?.versionId ?? 'bundled';
+    if (version != _version) {
+      _version = version;
+      _words = widget.repository.getWords();
+    }
+  }
 
   @override
   void initState() {

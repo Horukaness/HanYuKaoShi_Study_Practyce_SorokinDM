@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../storage/app_database.dart';
+import '../progress/learning_queue.dart';
 
 class LearningMaterialsCount {
   const LearningMaterialsCount({required this.words, required this.characters});
@@ -27,14 +28,17 @@ class LocalLearningProfileRepository implements LearningProfileRepository {
   @override
   Future<void> selectLevel(int level) async {
     if (level < 1 || level > 3) throw RangeError.range(level, 1, 3, 'level');
-    await _database
-        .into(_database.learningPreferences)
-        .insertOnConflictUpdate(
-          LearningPreferencesCompanion.insert(
-            id: const Value(1),
-            selectedLevel: level,
-          ),
-        );
+    await _database.transaction(() async {
+      await _database
+          .into(_database.learningPreferences)
+          .insertOnConflictUpdate(
+            LearningPreferencesCompanion.insert(
+              id: const Value(1),
+              selectedLevel: level,
+            ),
+          );
+      await LearningQueue(_database).settings();
+    });
   }
 
   @override

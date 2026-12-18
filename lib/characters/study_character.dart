@@ -6,12 +6,16 @@ class StudyCharacter {
     required this.hanzi,
     required this.pinyin,
     required this.translation,
+    this.strokesPath,
+    this.audioPath,
   });
 
   final String id;
   final String hanzi;
   final String pinyin;
   final String translation;
+  final String? strokesPath;
+  final String? audioPath;
 }
 
 const studyCharacters = [

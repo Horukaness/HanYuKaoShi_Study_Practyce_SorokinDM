@@ -27,6 +27,7 @@ class Word {
     required this.hskLevel,
     required this.categories,
     required this.examples,
+    this.audioPath,
   });
 
   final String id;
@@ -36,6 +37,7 @@ class Word {
   final int hskLevel;
   final Set<WordCategory> categories;
   final List<ExampleSentence> examples;
+  final String? audioPath;
 }
 
 class ExampleSentence {

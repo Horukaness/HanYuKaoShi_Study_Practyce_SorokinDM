@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+
+import 'dart:io';
+
+import '../content/content_scope.dart';
+import '../content/installed_catalog.dart';
+
 import 'package:flutter/services.dart';
 
 import '../dictionary/word_repository.dart';
@@ -27,7 +33,11 @@ Future<void> verifyDiagnosticMaterials({
       .toSet();
   await Future.wait(
     paths.map((path) async {
-      final data = await bundle.load('assets/$path');
+      final data = Uri.tryParse(path)?.scheme == 'file'
+          ? ByteData.sublistView(
+              await File.fromUri(Uri.parse(path)).readAsBytes(),
+            )
+          : await bundle.load('assets/$path');
       if (data.lengthInBytes == 0) {
         throw const FormatException('Пустая аудиозапись');
       }
@@ -79,6 +89,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
 
   Future<void> _start() async {
     if (_starting) return;
+    final catalog = ContentScope.read(context)?.catalog;
     setState(() {
       _starting = true;
       _error = null;
@@ -86,7 +97,15 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
     try {
       final pending = await widget.drafts.load();
       final session =
-          pending ?? DiagnosticSession(questions: createDiagnosticPaper());
+          pending ??
+          DiagnosticSession(
+            questions: _hasDiagnostic(catalog)
+                ? catalog!.diagnostics
+                : createDiagnosticPaper(),
+            contentVersion: _hasDiagnostic(catalog)
+                ? catalog!.versionId
+                : diagnosticContentVersion,
+          );
       if (!session.isFinished) {
         await verifyDiagnosticMaterials(questions: session.questions);
       }
@@ -115,6 +134,16 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
           _draft = widget.drafts.load();
         });
       }
+    }
+  }
+
+  bool _hasDiagnostic(InstalledCatalog? catalog) {
+    if (catalog == null) return false;
+    try {
+      validateDiagnosticQuestions(catalog.diagnostics);
+      return true;
+    } on FormatException {
+      return false;
     }
   }
 

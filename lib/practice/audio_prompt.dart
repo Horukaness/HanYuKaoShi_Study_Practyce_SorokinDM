@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,11 @@ class AssetStudyAudio implements StudyAudio {
   @override
   Future<void> play(String asset) async {
     await _player.stop();
-    await _player.play(AssetSource(asset));
+    await _player.play(
+      Uri.tryParse(asset)?.scheme == 'file'
+          ? DeviceFileSource(File.fromUri(Uri.parse(asset)).path)
+          : AssetSource(asset),
+    );
   }
 
   @override

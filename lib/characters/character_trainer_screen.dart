@@ -10,6 +10,8 @@ import 'ink_stroke.dart';
 import '../srs/add_to_review_button.dart';
 import '../srs/srs_scope.dart';
 import '../srs/srs_target.dart';
+import '../storage/study_storage_scope.dart';
+import '../content/content_scope.dart';
 
 class CharacterTrainerScreen extends StatefulWidget {
   const CharacterTrainerScreen({
@@ -29,8 +31,9 @@ class CharacterTrainerScreen extends StatefulWidget {
 
 class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
   final _repository = CharacterRepository();
-  late final _handwriting =
-      widget.handwritingRepository ?? LocalHandwritingRepository();
+  late final HandwritingRepository _handwriting;
+  bool _initialized = false;
+  late List<StudyCharacter> _characters;
   final _drafts = <String, List<InkStroke>>{};
   int _selected = 0;
   late Future<CharacterStrokes> _strokes;
@@ -47,16 +50,31 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
   @override
   void initState() {
     super.initState();
-    final initial = studyCharacters.indexWhere(
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    _characters =
+        ContentScope.maybeOf(context)?.catalog?.characters ?? studyCharacters;
+    if (_characters.isEmpty) _characters = studyCharacters;
+    final initial = _characters.indexWhere(
       (character) => character.id == widget.initialCharacterId,
     );
     if (initial >= 0) _selected = initial;
-    _strokes = _load(studyCharacters[_selected]);
+    _handwriting =
+        widget.handwritingRepository ??
+        LocalHandwritingRepository(
+          directory: StudyStorageScope.maybeOf(context)?.directory,
+        );
+    _strokes = _load(_characters[_selected]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final character = studyCharacters[_selected];
+    final character = _characters[_selected];
     return Scaffold(
       appBar: AppBar(
         title: const Text('Иероглифы'),
@@ -109,13 +127,13 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
                 Wrap(
                   spacing: 8,
                   children: [
-                    for (var index = 0; index < studyCharacters.length; index++)
+                    for (var index = 0; index < _characters.length; index++)
                       ChoiceChip(
-                        label: Text(studyCharacters[index].hanzi),
+                        label: Text(_characters[index].hanzi),
                         selected: index == _selected,
                         onSelected: (_) => setState(() {
                           _selected = index;
-                          _strokes = _load(studyCharacters[index]);
+                          _strokes = _load(_characters[index]);
                         }),
                       ),
                   ],

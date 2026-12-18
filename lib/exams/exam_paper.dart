@@ -87,6 +87,7 @@ class ExamPaper {
     required List<ExamQuestion> questions,
     this.mode = ExamMode.full,
     this.practiceSection,
+    this.sourceTestId,
   }) : questions = List.unmodifiable(questions);
 
   final String id;
@@ -97,6 +98,7 @@ class ExamPaper {
   final List<ExamQuestion> questions;
   final ExamMode mode;
   final ExamSection? practiceSection;
+  final String? sourceTestId;
   bool get isSectionPractice => mode == ExamMode.sectionPractice;
 
   Map<ExamSection, int> get requiredCounts => switch (level) {
@@ -135,7 +137,8 @@ class ExamPaper {
     }
     return ExamPaper(
       id: '$id-${section.name}-practice',
-      version: '$version-${section.name}-practice',
+      version: version,
+      sourceTestId: sourceTestId ?? id,
       title: 'HSK $level · ${section.label}',
       level: level,
       duration: Duration(
@@ -247,7 +250,15 @@ class ExamPaper {
       }
     }
     for (final path in assets) {
-      if (!path.startsWith('assets/') ||
+      final uri = Uri.tryParse(path);
+      final local =
+          uri != null &&
+          uri.scheme == 'file' &&
+          uri.host.isEmpty &&
+          uri.path.startsWith('/') &&
+          !uri.hasQuery &&
+          !uri.hasFragment;
+      if ((!path.startsWith('assets/') && !local) ||
           path.contains('..') ||
           path.contains('\\')) {
         problems.add('Недопустимый путь к медиа.');
@@ -265,6 +276,7 @@ class ExamPaper {
     'scoring': 'equal-section-v1',
     'mode': mode.name,
     'practiceSection': practiceSection?.name,
+    if (sourceTestId != null) 'sourceTestId': sourceTestId,
     'id': id,
     'version': version,
     'title': title,
@@ -279,6 +291,7 @@ class ExamPaper {
     }
     final paper = ExamPaper(
       id: json['id'] as String,
+      sourceTestId: json['sourceTestId'] as String?,
       version: json['version'] as String,
       title: json['title'] as String,
       level: json['level'] as int,

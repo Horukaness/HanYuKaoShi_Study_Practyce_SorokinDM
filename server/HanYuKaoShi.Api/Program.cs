@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using HanYuKaoShi.Api.Accounts;
 using HanYuKaoShi.Api.Content;
+using HanYuKaoShi.Api.Progress;
 using HanYuKaoShi.Api.Http;
 using HanYuKaoShi.Api.Sessions;
 using HanYuKaoShi.Api.Storage;
@@ -20,7 +21,7 @@ builder.Configuration.AddEnvironmentVariables().AddCommandLine(applicationArgs);
 var connection = builder.Configuration.GetConnectionString("Hanyu")
     ?? throw new InvalidOperationException("Не задано подключение ConnectionStrings:Hanyu.");
 
-builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 8 * 1024 * 1024);
 builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(connection,
     postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "api")));
 builder.Services.AddOptions<AuthSessionOptions>().BindConfiguration("Sessions").ValidateDataAnnotations().ValidateOnStart();
@@ -28,6 +29,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddScoped<AccountRepository>();
 builder.Services.AddScoped<ContentRepository>();
+builder.Services.AddScoped<ProgressRepository>();
+builder.Services.AddScoped<LearningRepository>();
+builder.Services.AddScoped<ContentAdminRepository>();
 builder.Services.AddOptions<ContentStorageOptions>().BindConfiguration("Content");
 builder.Services.AddSingleton<ContentFileStore>();
 builder.Services.AddScoped<SessionService>();
@@ -94,4 +98,6 @@ app.MapGet("/health", async (ApiDbContext database, CancellationToken cancellati
 app.MapAccountEndpoints();
 app.MapProfileEndpoints();
 app.MapContentEndpoints();
+app.MapProgressEndpoints();
+app.MapContentAdminEndpoints();
 app.Run();

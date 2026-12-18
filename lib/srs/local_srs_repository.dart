@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../storage/app_database.dart';
+import '../progress/learning_queue.dart';
 import '../characters/study_character.dart';
 import 'srs_target.dart';
 import 'srs_card.dart';
@@ -10,8 +11,14 @@ import 'srs_review.dart';
 import 'srs_scheduler.dart';
 
 class LocalSrsRepository implements SrsRepository {
-  LocalSrsRepository(this._database, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  LocalSrsRepository(
+    this._database, {
+    DateTime Function()? clock,
+    List<StudyCharacter> Function()? characters,
+  }) : _clock = clock ?? DateTime.now,
+       _characters = characters ?? (() => studyCharacters);
+
+  final List<StudyCharacter> Function() _characters;
 
   final AppDatabase _database;
   final DateTime Function() _clock;
@@ -28,24 +35,34 @@ class LocalSrsRepository implements SrsRepository {
 
   @override
   Future<void> addCharacter(String characterId) async {
-    if (!studyCharacters.any((character) => character.id == characterId)) {
+    if (!_characters().any((character) => character.id == characterId)) {
       throw ArgumentError.value(characterId, 'characterId');
     }
     await _add(SrsTarget.character(characterId));
   }
 
   Future<void> _add(SrsTarget target) async {
-    await _database
-        .into(_database.srsCards)
-        .insert(
-          SrsCardsCompanion.insert(
-            id: target.key,
-            itemType: target.type.name,
-            itemId: target.itemId,
-            dueAt: _clock().toUtc(),
-          ),
-          onConflict: DoNothing(target: [_database.srsCards.id]),
-        );
+    await _database.transaction(() async {
+      await _database
+          .into(_database.srsCards)
+          .insert(
+            SrsCardsCompanion.insert(
+              id: target.key,
+              itemType: target.type.name,
+              itemId: target.itemId,
+              dueAt: _clock().toUtc(),
+            ),
+            onConflict: DoNothing(target: [_database.srsCards.id]),
+          );
+      final row = await (_database.select(
+        _database.srsCards,
+      )..where((r) => r.id.equals(target.key))).getSingle();
+      await LearningQueue(_database).add('srs_add', target.key, {
+        'itemType': target.type.name,
+        'itemId': target.itemId,
+        'occurredAt': row.dueAt.toUtc().toIso8601String(),
+      });
+    });
   }
 
   @override
@@ -139,6 +156,13 @@ class LocalSrsRepository implements SrsRepository {
               nextReviewAt: updated.dueAt,
             ),
           );
+      await LearningQueue(_database).add('srs_review', review.id, {
+        'itemType': review.target.type.name,
+        'itemId': review.target.itemId,
+        'revision': review.expectedRevision,
+        'rating': review.rating.name,
+        'occurredAt': review.reviewedAt.toUtc().toIso8601String(),
+      }, eventId: review.id);
       return updated;
     });
   }

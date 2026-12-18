@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'dart:io';
+
 import 'exam_paper.dart';
 
 class ExamImage extends StatelessWidget {
@@ -8,8 +10,10 @@ class ExamImage extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    path,
+  Widget build(BuildContext context) => Image(
+    image: Uri.tryParse(path)?.scheme == 'file'
+        ? FileImage(File.fromUri(Uri.parse(path)))
+        : AssetImage(path) as ImageProvider,
     height: 150,
     fit: BoxFit.contain,
     semanticLabel: label,

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../accounts/account_card.dart';
+import '../content/content_download_screen.dart';
+import '../content/content_scope.dart';
+
 import '../lessons/exercise_history_screen.dart';
 import '../lessons/exercise_result_repository.dart';
 import '../lessons/learning_statistics.dart';
@@ -16,6 +20,7 @@ import '../diagnostics/diagnostic_screen.dart';
 import '../dictionary/word_repository.dart';
 import 'learning_profile_repository.dart';
 import 'learning_level_card.dart';
+import '../progress/progress_sync_screen.dart';
 import '../exams/exam_statistics_repository.dart';
 import '../exams/exam_statistics_screen.dart';
 
@@ -81,6 +86,31 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const AccountCard(),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.sync),
+                    title: const Text('Синхронизация прогресса'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const ProgressSyncScreen(),
+                      ),
+                    ),
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.cloud_download_outlined),
+                    title: const Text('Учебные материалы'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const ContentDownloadScreen(),
+                      ),
+                    ),
+                  ),
+                ),
                 LearningLevelCard(
                   profile: widget.profile,
                   words: widget.words,
@@ -243,6 +273,27 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
                     }
                     if (!snapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
+                    }
+                    final catalog = ContentScope.maybeOf(context)?.catalog;
+                    if (catalog != null) {
+                      final completed = catalog.lessons
+                          .where(
+                            (lesson) =>
+                                lesson.tasks.isNotEmpty &&
+                                lesson.tasks.every(
+                                  (task) => snapshot.data!.any(
+                                    (result) =>
+                                        result.lessonId == lesson.id &&
+                                        result.exerciseId == task.id &&
+                                        result.contentVersion ==
+                                            catalog.versionId,
+                                  ),
+                                ),
+                          )
+                          .length;
+                      return Text(
+                        'Пройдено уроков: $completed из ${catalog.lessons.length}',
+                      );
                     }
                     final completed = localLessons
                         .where(

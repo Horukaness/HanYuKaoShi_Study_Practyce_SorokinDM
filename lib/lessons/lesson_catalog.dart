@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../content/content_scope.dart';
+import '../content/catalog_lessons_screen.dart';
+
 import '../dictionary/word_repository.dart';
 import 'exercise_result_repository.dart';
 import 'lesson_screen.dart';
@@ -43,6 +46,15 @@ class _LessonCatalogState extends State<LessonCatalog> {
 
   @override
   Widget build(BuildContext context) {
+    final catalog = ContentScope.maybeOf(context)?.catalog;
+    if (catalog != null && widget.topic == null) {
+      return CatalogLessonsScreen(
+        catalog: catalog,
+        words: widget.wordRepository,
+        results: widget.resultRepository,
+        initialLevel: widget.initialLevel,
+      );
+    }
     return StreamBuilder<List<CompletedExercise>>(
       stream: _completedExercises,
       builder: _buildCatalog,

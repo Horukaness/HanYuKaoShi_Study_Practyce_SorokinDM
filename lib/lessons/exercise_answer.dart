@@ -10,6 +10,7 @@ class ExerciseAnswer {
     this.part,
     this.options,
     this.unanswered,
+    this.selectedOptionId,
   });
 
   factory ExerciseAnswer.fromJson(Map<String, dynamic> json) => ExerciseAnswer(
@@ -25,6 +26,7 @@ class ExerciseAnswer {
         ? null
         : List<String>.unmodifiable(json['options'] as List),
     unanswered: json['unanswered'] as bool?,
+    selectedOptionId: json['selectedOptionId'] as String?,
   );
 
   final String question;
@@ -37,6 +39,7 @@ class ExerciseAnswer {
   final int? part;
   final List<String>? options;
   final bool? unanswered;
+  final String? selectedOptionId;
 
   bool get isCorrect => accepted ?? selectedAnswer == correctAnswer;
 
@@ -51,5 +54,6 @@ class ExerciseAnswer {
     if (part != null) 'part': part,
     if (options != null) 'options': options,
     if (unanswered != null) 'unanswered': unanswered,
+    if (selectedOptionId != null) 'selectedOptionId': selectedOptionId,
   };
 }

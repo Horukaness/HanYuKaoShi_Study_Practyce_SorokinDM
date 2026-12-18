@@ -7,16 +7,19 @@ class DiagnosticSession {
   DiagnosticSession({
     required List<DiagnosticQuestion> questions,
     DateTime? startedAt,
+    String contentVersion = diagnosticContentVersion,
   }) : this._(
          id: const Uuid().v4(),
          startedAt: (startedAt ?? DateTime.now()).toUtc(),
          questions: questions,
+         contentVersion: contentVersion,
        );
 
   DiagnosticSession._({
     required this.id,
     required this.startedAt,
     required List<DiagnosticQuestion> questions,
+    this.contentVersion = diagnosticContentVersion,
   }) : questions = List.unmodifiable(
          questions.map((q) => DiagnosticQuestion.fromJson(q.toJson())),
        ) {
@@ -24,6 +27,7 @@ class DiagnosticSession {
   }
 
   final String id;
+  final String contentVersion;
   final DateTime startedAt;
   final List<DiagnosticQuestion> questions;
   int revision = 0;
@@ -87,7 +91,7 @@ class DiagnosticSession {
     _attempt = DiagnosticAttempt(
       id: id,
       completedAt: now.isBefore(startedAt) ? startedAt : now.toUtc(),
-      contentVersion: diagnosticContentVersion,
+      contentVersion: contentVersion,
       rubricVersion: diagnosticRubricVersion,
       responses: responses,
       recommendedLevel: recommendDiagnosticLevel(responses),
@@ -96,7 +100,7 @@ class DiagnosticSession {
 
   Map<String, dynamic> toJson() => {
     'version': 1,
-    'contentVersion': diagnosticContentVersion,
+    'contentVersion': contentVersion,
     'rubricVersion': diagnosticRubricVersion,
     'id': id,
     'startedAt': startedAt.toIso8601String(),
@@ -111,7 +115,8 @@ class DiagnosticSession {
   factory DiagnosticSession.fromJson(Map<String, dynamic> json) {
     try {
       if (json['version'] != 1 ||
-          json['contentVersion'] != diagnosticContentVersion ||
+          json['contentVersion'] is! String ||
+          (json['contentVersion'] as String).isEmpty ||
           json['rubricVersion'] != diagnosticRubricVersion ||
           json['id'] is! String ||
           (json['id'] as String).isEmpty ||
@@ -123,6 +128,7 @@ class DiagnosticSession {
         throw const FormatException('Неверный формат сохранённой диагностики');
       }
       final session = DiagnosticSession._(
+        contentVersion: json['contentVersion'] as String,
         id: json['id'] as String,
         startedAt: DateTime.parse(json['startedAt'] as String).toUtc(),
         questions: (json['questions'] as List)

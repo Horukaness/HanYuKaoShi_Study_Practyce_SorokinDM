@@ -9,11 +9,12 @@ Speech synthesis is used for this training variant; the recordings are not offic
 The speech authoring utility is not a dependency of the Android app. Playback works offline.
 The score is calculated for training: 100 points per section, 200 total.
 
-HSK 2.0 Level 2 section practice, 2026-12-04.
-Structure reference: https://www.chinesetest.cn/userfiles/file/HSKTest.pdf (HSK Level II).
-Full paper specification: 35 listening items (10/10/10/5), 25 reading items (5/5/5/10), 50 minutes.
-Eight original listening questions and eight original reading questions cover the eight parts.
-The full paper is intentionally incomplete; the app offers section practice and requires 60 valid items to start a full attempt.
-Listening uses Microsoft Edge zh-CN-XiaoxiaoNeural and zh-CN-YunxiNeural, rate -10%.
-Dialogue speakers are synthesized separately; MPEG audio frames are joined in spoken order and the full item is repeated twice.
-Images are reused from the original illustrations listed above. No official HSK questions, pictures or recordings are copied.
+HSK 2.0 Level 2 full training paper, 2026-12-10.
+Structure reference: https://www.chinesetest.cn/userfiles/file/HSKTest.pdf, HSK Level II.
+35 listening questions (10/10/10/5), 25 reading questions (5/5/5/10), 50 minutes of working time.
+The questions and Russian explanations are original learning materials, not official examination questions.
+The original eight listening recordings are retained. The 27 additional recordings use Microsoft Edge zh-CN-XiaoxiaoNeural, rate -10%, with each item spoken twice.
+The original recordings use zh-CN-XiaoxiaoNeural and zh-CN-YunxiNeural; dialogue lines were synthesized separately and joined in spoken order.
+Images are reused from the original application illustrations. No official HSK pictures or recordings are copied.
+Both complete variants are also included in the versioned server catalogue. Earlier versions and completed attempts are retained.
+For diagnostic recordings and their authors and licences see assets/audio/DIAGNOSTIC_SOURCES.txt and assets/audio/SOURCES.txt.

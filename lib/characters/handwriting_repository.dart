@@ -18,7 +18,9 @@ class LocalHandwritingRepository implements HandwritingRepository {
   final Future<Directory> Function() _directory;
 
   Future<File> _file(String characterId) async {
-    if (!RegExp(r'^[0-9a-f]{4,6}$').hasMatch(characterId)) {
+    if (!RegExp(
+      r'^(?:[0-9a-f]{4,6}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$',
+    ).hasMatch(characterId)) {
       throw ArgumentError.value(characterId, 'characterId');
     }
     final base = await _directory();

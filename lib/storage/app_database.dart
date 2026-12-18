@@ -2,6 +2,13 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'content_tables.dart';
+import 'progress_tables.dart';
+
+import 'package:uuid/uuid.dart';
+
+import '../progress/learning_queue.dart';
+
 part 'app_database.g.dart';
 
 @DataClassName('WordRow')
@@ -244,19 +251,68 @@ class LearningPreferences extends Table {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-    : super(
+  AppDatabase([QueryExecutor? executor, String name = 'hanyu'])
+    : profileKey = name,
+      super(
         executor ??
             driftDatabase(
-              name: 'hanyu',
+              name: name,
               native: const DriftNativeOptions(
                 databaseDirectory: getApplicationSupportDirectory,
               ),
             ),
       );
 
+  final String profileKey;
+
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 16;
+
+  Future<void> _prepareProgress() async {
+    for (final statement in progressTables) {
+      await customStatement(statement);
+    }
+    await customStatement(
+      'INSERT OR IGNORE INTO progress_identity(id,profile_key,device_id) VALUES(1,?,?)',
+      [profileKey, const Uuid().v4()],
+    );
+    final identity = await customSelect(
+      'SELECT profile_key FROM progress_identity WHERE id=1',
+    ).getSingle();
+    if (identity.read<String>('profile_key') != profileKey) {
+      throw StateError('Хранилище принадлежит другому профилю');
+    }
+    for (final source in progressSources) {
+      String values(String prefix) =>
+          source.columns.map((column) => "'$column',$prefix$column").join(',');
+      String capture(String prefix) =>
+          '''INSERT OR IGNORE INTO progress_outbox
+        (event_id,device_id,profile_key,kind,source_id,content_version,payload_json,created_at)
+        SELECT lower(hex(randomblob(4)))||'-'||lower(hex(randomblob(2)))||'-4'||substr(lower(hex(randomblob(2))),2)||'-'||substr('89ab',abs(random()%4)+1,1)||substr(lower(hex(randomblob(2))),2)||'-'||lower(hex(randomblob(6))),
+        device_id,profile_key,'${source.kind}',${prefix}id,$prefix${source.version},
+        json_object(${values(prefix)}),strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        FROM progress_identity WHERE id=1 AND capture_enabled=1''';
+      final condition = source.condition.replaceAllMapped(
+        RegExp(r'\b(exercise_type|status)\b'),
+        (match) => 'NEW.${match[0]}',
+      );
+      for (final operation in ['INSERT', if (source.kind == 'exam') 'UPDATE']) {
+        await customStatement(
+          '''CREATE TRIGGER IF NOT EXISTS queue_${source.table}_${operation.toLowerCase()}
+          AFTER $operation ON ${source.table} WHEN $condition BEGIN ${capture('NEW.')}; END''',
+        );
+      }
+      await customStatement(
+        '''INSERT OR IGNORE INTO progress_outbox
+        (event_id,device_id,profile_key,kind,source_id,content_version,payload_json,created_at)
+        SELECT lower(hex(randomblob(4)))||'-'||lower(hex(randomblob(2)))||'-4'||substr(lower(hex(randomblob(2))),2)||'-'||substr('89ab',abs(random()%4)+1,1)||substr(lower(hex(randomblob(2))),2)||'-'||lower(hex(randomblob(6))),
+        i.device_id,i.profile_key,'${source.kind}',s.id,s.${source.version},
+        json_object(${values('s.')}),strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        FROM ${source.table} s CROSS JOIN progress_identity i WHERE i.id=1 AND (${source.condition})''',
+      );
+    }
+    await linkStoredProgress(this);
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -335,6 +391,13 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      for (final statement in contentTables) {
+        await customStatement(statement);
+      }
+      await transaction(_prepareProgress);
+      for (final statement in learningTables) {
+        await customStatement(statement);
+      }
       await customStatement(
         "CREATE UNIQUE INDEX IF NOT EXISTS exam_active_paper ON exam_attempts(paper_id) WHERE status = 'draft'",
       );

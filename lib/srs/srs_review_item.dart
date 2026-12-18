@@ -20,14 +20,18 @@ class SrsReviewItem {
   int? get level => word?.hskLevel;
   List<ExampleSentence> get examples => word?.examples ?? const [];
 
-  static SrsReviewItem resolve(SrsCard card, Map<String, Word> words) {
+  static SrsReviewItem resolve(
+    SrsCard card,
+    Map<String, Word> words, [
+    List<StudyCharacter> characters = studyCharacters,
+  ]) {
     switch (card.target.type) {
       case SrsItemType.word:
         final word = words[card.target.itemId];
         if (word == null) throw StateError('Слово отсутствует в словаре');
         return SrsReviewItem(word: word, card: card);
       case SrsItemType.character:
-        final character = studyCharacters
+        final character = characters
             .where((c) => c.id == card.target.itemId)
             .single;
         return SrsReviewItem.character(character: character, card: card);

@@ -7,6 +7,8 @@ import 'exam_attempt_screen.dart';
 
 import 'package:flutter/material.dart';
 
+import '../content/content_scope.dart';
+
 import 'exam_catalog.dart';
 import 'exam_paper.dart';
 import 'exam_question_view.dart';
@@ -20,7 +22,11 @@ class ExamCatalogScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        for (final paper in examPapers)
+        for (final paper
+            in (ContentScope.maybeOf(context)?.catalog?.papers.isNotEmpty ==
+                    true
+                ? ContentScope.maybeOf(context)!.catalog!.papers
+                : examPapers))
           Card(
             child: ListTile(
               title: Text(paper.title),

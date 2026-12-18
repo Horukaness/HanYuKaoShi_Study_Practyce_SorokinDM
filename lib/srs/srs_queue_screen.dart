@@ -9,6 +9,8 @@ import 'srs_review_item.dart';
 import 'srs_session_screen.dart';
 import 'srs_target.dart';
 import '../characters/character_trainer_screen.dart';
+import '../characters/study_character.dart';
+import '../content/content_scope.dart';
 
 class SrsQueueScreen extends StatefulWidget {
   const SrsQueueScreen({
@@ -37,13 +39,22 @@ class _SrsQueueScreenState extends State<SrsQueueScreen>
   }
 
   Future<({SrsOverview overview, List<SrsReviewItem> items})> _load() async {
+    final content = ContentScope.read(context);
     final words = {
-      for (final word in await widget.wordRepository.getWords()) word.id: word,
+      for (final word
+          in await (content?.reviewWords() ?? widget.wordRepository.getWords()))
+        word.id: word,
     };
     final overview = await widget.repository.getOverview();
     final items = <SrsReviewItem>[];
     for (final card in overview.dueCards) {
-      items.add(SrsReviewItem.resolve(card, words));
+      items.add(
+        SrsReviewItem.resolve(
+          card,
+          words,
+          content?.reviewCharacters() ?? studyCharacters,
+        ),
+      );
     }
     return (overview: overview, items: items);
   }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 
@@ -13,10 +14,12 @@ class CharacterRepository {
   Future<CharacterStrokes> load(StudyCharacter character) async {
     if (_cache[character.id] case final cached?) return cached;
     final json = jsonDecode(
-      await _bundle.loadString(
-        'assets/characters/${character.id}.json',
-        cache: false,
-      ),
+      character.strokesPath != null
+          ? await File.fromUri(Uri.parse(character.strokesPath!)).readAsString()
+          : await _bundle.loadString(
+              'assets/characters/${character.id}.json',
+              cache: false,
+            ),
     );
     final strokes = CharacterStrokes.fromJson(json as Map<String, dynamic>);
     _cache[character.id] = strokes;

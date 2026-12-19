@@ -39,6 +39,9 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
   late Future<CharacterStrokes> _strokes;
 
   Future<CharacterStrokes> _load(StudyCharacter character) async {
+    if (character.strokesPath case final path?) {
+      await ContentScope.read(context)?.verifyFiles([path]);
+    }
     final strokes = await _repository.load(character);
     if (!_drafts.containsKey(character.id)) {
       final ink = await _handwriting.load(character.id);

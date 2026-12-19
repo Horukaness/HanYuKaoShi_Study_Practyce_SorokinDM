@@ -13,6 +13,10 @@ import '../lessons/exercise_result_repository.dart';
 import '../lessons/exercise_type.dart';
 import '../practice/audio_prompt.dart';
 import 'installed_catalog.dart';
+import '../lessons/lesson_progress.dart';
+import 'catalog_lesson_progress.dart';
+import 'content_files_view.dart';
+import 'content_integrity.dart';
 
 class CatalogLessonScreen extends StatelessWidget {
   const CatalogLessonScreen({
@@ -30,48 +34,82 @@ class CatalogLessonScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text('Урок HSK ${lesson.level}')),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16),
-          Text(lesson.theory),
-          const SizedBox(height: 16),
-          if (lesson.wordIds.isNotEmpty)
-            OutlinedButton(
-              onPressed: () async {
-                final entries = (await words.getWords())
-                    .where((word) => lesson.wordIds.contains(word.id))
-                    .toList();
-                if (!context.mounted) return;
-                await Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => DictionaryScreen(words: entries),
-                  ),
-                );
-              },
-              child: const Text('Слова урока'),
-            ),
-          for (final task in lesson.tasks)
-            Card(
-              child: ListTile(
-                title: Text(task.prompt),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => CatalogTaskScreen(
-                      catalog: catalog,
-                      lesson: lesson,
-                      task: task,
-                      results: results,
+    body: StreamBuilder<List<CompletedExercise>>(
+      stream: results.watchCompletedExercises(),
+      builder: (context, snapshot) {
+        final progress = CatalogLessonProgress(
+          lesson,
+          catalog.versionId,
+          snapshot.data ?? [],
+        );
+        return SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(
+                lesson.title,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 16),
+              Text(lesson.theory),
+              const SizedBox(height: 16),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const LinearProgressIndicator(),
+              if (snapshot.hasError)
+                const Text('Не удалось прочитать прогресс урока.'),
+              if (snapshot.hasData) ...[
+                Text(
+                  progress.isComplete
+                      ? 'Урок пройден'
+                      : 'Выполнено заданий: ${progress.completed} из ${progress.total}',
+                ),
+                LinearProgressIndicator(value: progress.fraction),
+                const SizedBox(height: 16),
+              ],
+              if (lesson.wordIds.isNotEmpty)
+                OutlinedButton(
+                  onPressed: () async {
+                    final entries = (await words.getWords())
+                        .where((word) => lesson.wordIds.contains(word.id))
+                        .toList();
+                    if (!context.mounted) return;
+                    await Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => DictionaryScreen(words: entries),
+                      ),
+                    );
+                  },
+                  child: const Text('Слова урока'),
+                ),
+              for (final task in lesson.tasks)
+                Card(
+                  child: ListTile(
+                    leading: Icon(
+                      progress.completedIds.contains(task.id)
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: progress.completedIds.contains(task.id)
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(task.prompt),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => CatalogTaskScreen(
+                          catalog: catalog,
+                          lesson: lesson,
+                          task: task,
+                          results: results,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
+            ],
+          ),
+        );
+      },
     ),
   );
 }
@@ -83,11 +121,13 @@ class CatalogTaskScreen extends StatefulWidget {
     required this.lesson,
     required this.task,
     required this.results,
+    this.sourceResultId,
   });
   final InstalledCatalog catalog;
   final CatalogLesson lesson;
   final CatalogTask task;
   final ExerciseResultRepository results;
+  final String? sourceResultId;
   @override
   State<CatalogTaskScreen> createState() => _CatalogTaskScreenState();
 }
@@ -154,16 +194,20 @@ class _CatalogTaskScreenState extends State<CatalogTaskScreen> {
       accepted = (task.kind == 'sentence' ? [correct] : task.acceptedAnswers)
           .any((answer) => normalize(answer) == normalize(selected));
     }
-    final type = switch (task.kind) {
-      'sentence' => ExerciseType.sentenceOrder,
-      'text' => ExerciseType.pinyinWriting,
-      _ =>
-        task.audio != null
-            ? ExerciseType.listening
-            : task.type == 'fill_blank'
-            ? ExerciseType.fillBlank
-            : ExerciseType.matching,
-    };
+    final type = widget.sourceResultId != null
+        ? ExerciseType.mistakeReview
+        : widget.lesson.isDialogue
+        ? ExerciseType.dialogue
+        : switch (task.kind) {
+            'sentence' => ExerciseType.sentenceOrder,
+            'text' => ExerciseType.pinyinWriting,
+            _ =>
+              task.audio != null
+                  ? ExerciseType.listening
+                  : task.type == 'fill_blank'
+                  ? ExerciseType.fillBlank
+                  : ExerciseType.matching,
+          };
     setState(
       () => _result = ExerciseResult(
         id: const Uuid().v4(),
@@ -185,6 +229,7 @@ class _CatalogTaskScreenState extends State<CatalogTaskScreen> {
             selectedOptionId: task.kind == 'choice'
                 ? task.options[_selected!].id
                 : null,
+            sourceResultId: widget.sourceResultId,
           ),
         ],
       ),
@@ -196,104 +241,109 @@ class _CatalogTaskScreenState extends State<CatalogTaskScreen> {
     final task = widget.task;
     return Scaffold(
       appBar: AppBar(title: Text('Задание HSK ${task.level}')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text(task.prompt, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            if (task.image case final image?)
-              ExamImage(path: image, label: 'Изображение задания'),
-            if (_result == null) ...[
-              if (task.audio case final audio?)
-                AudioPrompt(
-                  key: ValueKey(_attempt),
-                  asset: audio,
-                  onHeard: () => setState(() => _heard = true),
-                ),
-              if (task.kind == 'choice')
-                for (var index = 0; index < task.options.length; index++)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: OutlinedButton(
-                      onPressed: task.audio == null || _heard
-                          ? () => setState(() => _selected = index)
-                          : null,
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: _selected == index
-                            ? Theme.of(context).colorScheme.secondaryContainer
+      body: ContentFilesView(
+        identity: '${widget.catalog.versionId}/${task.id}',
+        verify: () =>
+            ContentIntegrity(widget.catalog.download).verifyFiles(task.media),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(task.prompt, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 16),
+              if (task.image case final image?)
+                ExamImage(path: image, label: 'Изображение задания'),
+              if (_result == null) ...[
+                if (task.audio case final audio?)
+                  AudioPrompt(
+                    key: ValueKey(_attempt),
+                    asset: audio,
+                    onHeard: () => setState(() => _heard = true),
+                  ),
+                if (task.kind == 'choice')
+                  for (var index = 0; index < task.options.length; index++)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton(
+                        onPressed: task.audio == null || _heard
+                            ? () => setState(() => _selected = index)
                             : null,
-                      ),
-                      child: Column(
-                        children: [
-                          if (task.options[index].image case final image?)
-                            ExamImage(
-                              path: image,
-                              label: 'Вариант ${index + 1}',
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: _selected == index
+                              ? Theme.of(context).colorScheme.secondaryContainer
+                              : null,
+                        ),
+                        child: Column(
+                          children: [
+                            if (task.options[index].image case final image?)
+                              ExamImage(
+                                path: image,
+                                label: 'Вариант ${index + 1}',
+                              ),
+                            Text(
+                              task.options[index].text.isEmpty
+                                  ? 'Вариант ${index + 1}'
+                                  : task.options[index].text,
                             ),
-                          Text(
-                            task.options[index].text.isEmpty
-                                ? 'Вариант ${index + 1}'
-                                : task.options[index].text,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
+                if (task.kind == 'sentence') ...[
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (var index = 0; index < _chosen.length; index++)
+                        InputChip(
+                          label: Text(task.tokens[_chosen[index]]),
+                          onDeleted: () =>
+                              setState(() => _chosen.removeAt(index)),
+                        ),
+                    ],
                   ),
-              if (task.kind == 'sentence') ...[
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (var index = 0; index < _chosen.length; index++)
-                      InputChip(
-                        label: Text(task.tokens[_chosen[index]]),
-                        onDeleted: () =>
-                            setState(() => _chosen.removeAt(index)),
-                      ),
-                  ],
-                ),
-                const Divider(),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final index in _order)
-                      ActionChip(
-                        label: Text(task.tokens[index]),
-                        onPressed: _chosen.contains(index)
-                            ? null
-                            : () => setState(() => _chosen.add(index)),
-                      ),
-                  ],
-                ),
-              ],
-              if (task.kind == 'text')
-                TextField(
-                  controller: _text,
-                  decoration: const InputDecoration(
-                    labelText: 'Ответ иероглифами',
+                  const Divider(),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final index in _order)
+                        ActionChip(
+                          label: Text(task.tokens[index]),
+                          onPressed: _chosen.contains(index)
+                              ? null
+                              : () => setState(() => _chosen.add(index)),
+                        ),
+                    ],
                   ),
-                  autocorrect: false,
-                  enableSuggestions: false,
+                ],
+                if (task.kind == 'text')
+                  TextField(
+                    controller: _text,
+                    decoration: const InputDecoration(
+                      labelText: 'Ответ иероглифами',
+                    ),
+                    autocorrect: false,
+                    enableSuggestions: false,
+                  ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: _ready ? _check : null,
+                  child: const Text('Проверить ответ'),
                 ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _ready ? _check : null,
-                child: const Text('Проверить ответ'),
-              ),
-            ] else
-              ExerciseResultPanel(
-                result: _result!,
-                repository: widget.results,
-                onRepeat: () => setState(() {
-                  _result = null;
-                  _selected = null;
-                  _chosen.clear();
-                  _text.clear();
-                  _heard = false;
-                  _attempt++;
-                }),
-              ),
-          ],
+              ] else
+                ExerciseResultPanel(
+                  result: _result!,
+                  repository: widget.results,
+                  onRepeat: () => setState(() {
+                    _result = null;
+                    _selected = null;
+                    _chosen.clear();
+                    _text.clear();
+                    _heard = false;
+                    _attempt++;
+                  }),
+                ),
+            ],
+          ),
         ),
       ),
     );

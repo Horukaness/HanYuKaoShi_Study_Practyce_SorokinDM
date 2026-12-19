@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 
 import 'exam_paper.dart';
+import '../content/content_scope.dart';
+import '../content/content_files_view.dart';
 
 class ExamImage extends StatelessWidget {
   const ExamImage({super.key, required this.path, required this.label});
@@ -10,18 +12,27 @@ class ExamImage extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Image(
-    image: Uri.tryParse(path)?.scheme == 'file'
-        ? FileImage(File.fromUri(Uri.parse(path)))
-        : AssetImage(path) as ImageProvider,
-    height: 150,
-    fit: BoxFit.contain,
-    semanticLabel: label,
-    errorBuilder: (_, _, _) => const Padding(
-      padding: EdgeInsets.all(12),
-      child: Text('Не удалось открыть изображение'),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final image = Image(
+      image: Uri.tryParse(path)?.scheme == 'file'
+          ? FileImage(File.fromUri(Uri.parse(path)))
+          : AssetImage(path) as ImageProvider,
+      height: 150,
+      fit: BoxFit.contain,
+      semanticLabel: label,
+      errorBuilder: (_, _, _) => const Padding(
+        padding: EdgeInsets.all(12),
+        child: Text('Не удалось открыть изображение'),
+      ),
+    );
+    final content = ContentScope.read(context);
+    if (Uri.tryParse(path)?.scheme != 'file' || content == null) return image;
+    return ContentFilesView(
+      identity: path,
+      verify: () => content.verifyFiles([path]),
+      child: image,
+    );
+  }
 }
 
 class ExamQuestionView extends StatelessWidget {

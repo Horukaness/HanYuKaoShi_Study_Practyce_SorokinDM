@@ -149,6 +149,7 @@ class ProgressRestore {
                 selectedOptionId: chosen?.id,
                 accepted: accepted,
                 unanswered: skipped,
+                sourceResultId: field('reviewSourceId') as String?,
               );
               await results.save(
                 ExerciseResult(
@@ -160,13 +161,19 @@ class ProgressRestore {
                   correctAnswer: task.correctAnswer,
                   completedAt: completed,
                   answers: [detail],
-                  exerciseType: task.kind == 'sentence'
+                  exerciseType: field('reviewSourceId') != null
+                      ? ExerciseType.mistakeReview
+                      : lesson.isDialogue
+                      ? ExerciseType.dialogue
+                      : task.kind == 'sentence'
                       ? ExerciseType.sentenceOrder
                       : task.kind == 'text'
                       ? ExerciseType.pinyinWriting
                       : task.audio != null
                       ? ExerciseType.listening
-                      : ExerciseType.fillBlank,
+                      : task.type == 'fill_blank'
+                      ? ExerciseType.fillBlank
+                      : ExerciseType.matching,
                 ),
               );
             } else if (kind == 'exam') {

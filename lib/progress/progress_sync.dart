@@ -19,6 +19,7 @@ class ProgressSync extends ChangeNotifier {
   bool _disposed = false;
   Future<void>? _running;
   String? error;
+  int? errorStatus;
   int sent = 0, waiting = 0, localOnly = 0;
   int conflicts = 0;
   Future<void> Function()? onLearningChanged;
@@ -33,6 +34,7 @@ class ProgressSync extends ChangeNotifier {
     if (_disposed) return;
     busy = true;
     error = null;
+    errorStatus = null;
     sent = 0;
     localOnly = 0;
     _notify();
@@ -97,6 +99,7 @@ class ProgressSync extends ChangeNotifier {
       await onLearningChanged?.call();
     } on ApiException catch (e) {
       error = e.message;
+      errorStatus = e.status;
     } catch (_) {
       error = 'Не удалось синхронизировать результаты. Повторите попытку.';
     } finally {

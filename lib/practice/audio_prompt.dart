@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../content/content_scope.dart';
+
 abstract interface class StudyAudio {
   Stream<void> get completions;
   Future<void> play(String asset);
@@ -87,6 +89,8 @@ class _AudioPromptState extends State<AudioPrompt> with WidgetsBindingObserver {
       _failed = false;
     });
     try {
+      await ContentScope.read(context)?.verifyFiles([widget.asset]);
+      if (!mounted) return;
       await _audio.play(widget.asset);
       if (mounted) setState(() => _loading = false);
     } catch (_) {

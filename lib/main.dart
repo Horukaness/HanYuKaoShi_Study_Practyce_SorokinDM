@@ -12,6 +12,7 @@ import 'accounts/api_client.dart';
 import 'storage/study_storage_scope.dart';
 import 'progress/progress_sync.dart';
 import 'progress/progress_restore.dart';
+import 'progress/automatic_sync.dart';
 
 import 'content/installed_content_repository.dart';
 import 'content/content_scope.dart';
@@ -114,6 +115,7 @@ class _StudyApp extends StatefulWidget {
 class _StudyAppState extends State<_StudyApp> with WidgetsBindingObserver {
   late final _database = AppDatabase(null, widget.storageKey);
   late final _sync = ProgressSync(_database, widget.account, widget.storageKey);
+  late final _automaticSync = AutomaticSync(_database, widget.account, _sync);
   late final _content = InstalledContentRepository(_database);
   late final _contentReady = _content.initialize();
   late final _wordRepository = CatalogWordRepository(_database, _content);
@@ -152,6 +154,8 @@ class _StudyAppState extends State<_StudyApp> with WidgetsBindingObserver {
       if (!mounted) return;
       unawaited(_reminders.start());
       unawaited(_refreshAccount());
+      await _contentReady;
+      if (mounted) _automaticSync.start();
     });
   }
 
@@ -159,7 +163,6 @@ class _StudyAppState extends State<_StudyApp> with WidgetsBindingObserver {
     if (widget.account.busy) return;
     try {
       await widget.account.refreshProfile();
-      await _sync.synchronize();
     } on ApiException {
       return;
     }
@@ -167,7 +170,12 @@ class _StudyAppState extends State<_StudyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_refreshAccount());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshAccount());
+      _automaticSync.resume();
+    } else {
+      _automaticSync.pause();
+    }
   }
 
   void _openReviews() {
@@ -194,6 +202,7 @@ class _StudyAppState extends State<_StudyApp> with WidgetsBindingObserver {
 
   Future<void> _closeStudy() async {
     try {
+      await _automaticSync.shutdown();
       await _reminders.shutdown();
     } finally {
       await _content.shutdown();

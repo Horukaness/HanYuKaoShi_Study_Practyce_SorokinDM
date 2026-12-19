@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import '../characters/character_trainer_screen.dart';
 import '../dictionary/word_repository.dart';
 import '../lessons/exercise_result_repository.dart';
-import '../lessons/exercise_type.dart';
+import '../content/content_scope.dart';
+import '../content/catalog_lesson_screen.dart';
 import '../lessons/fill_blank_exercise_screen.dart';
 import '../srs/srs_repository.dart';
 import '../srs/srs_review_item.dart';
@@ -55,6 +56,8 @@ class _QuickSessionScreenState extends State<QuickSessionScreen>
                 level: _level,
                 words: widget.words,
                 srs: widget.srs,
+                catalog: ContentScope.read(context)?.catalog,
+                characters: ContentScope.read(context)?.reviewCharacters(),
               )
               .then((plan) {
                 if (mounted) {
@@ -87,7 +90,11 @@ class _QuickSessionScreenState extends State<QuickSessionScreen>
       final card = await widget.srs.watchCard(item.card.target).first;
       if (card == null) throw StateError('Слово больше недоступно');
       if (card.revision <= item.card.revision) {
-        items.add(SrsReviewItem(word: item.word!, card: card));
+        items.add(
+          item.character != null
+              ? SrsReviewItem.character(character: item.character!, card: card)
+              : SrsReviewItem(word: item.word!, card: card),
+        );
       }
     }
     return items;
@@ -117,34 +124,40 @@ class _QuickSessionScreenState extends State<QuickSessionScreen>
           completed = (await _remaining(plan)).isEmpty;
         case QuickStage.exercise:
           final before =
-              (await widget.results.watchForLesson(plan.lesson.id).first)
+              (await widget.results.watchForLesson(plan.lessonId).first)
                   .map((result) => result.id)
                   .toSet();
           if (!mounted) return;
           await Navigator.of(context).push<void>(
             MaterialPageRoute(
-              builder: (_) => FillBlankExerciseScreen(
-                lesson: plan.lesson,
-                resultRepository: widget.results,
-              ),
+              builder: (_) => plan.catalog != null
+                  ? CatalogTaskScreen(
+                      catalog: plan.catalog!,
+                      lesson: plan.catalogLesson!,
+                      task: plan.catalogTask!,
+                      results: widget.results,
+                    )
+                  : FillBlankExerciseScreen(
+                      lesson: plan.lesson!,
+                      resultRepository: widget.results,
+                    ),
             ),
           );
           final after = await widget.results
-              .watchForLesson(plan.lesson.id)
+              .watchForLesson(plan.lessonId)
               .first;
           completed = after.any(
             (result) =>
                 !before.contains(result.id) &&
-                result.exerciseId == plan.lesson.exercise.id &&
-                result.contentVersion == plan.lesson.contentVersion &&
-                result.exerciseType == ExerciseType.fillBlank,
+                result.exerciseId == plan.taskId &&
+                result.contentVersion == plan.version,
           );
         case QuickStage.handwriting:
           var saved = false;
           await Navigator.of(context).push<void>(
             MaterialPageRoute(
               builder: (_) => CharacterTrainerScreen(
-                initialCharacterId: plan.character.id,
+                initialCharacterId: plan.character!.id,
                 onDrawingSaved: () => saved = true,
               ),
             ),
@@ -196,7 +209,7 @@ class _QuickSessionScreenState extends State<QuickSessionScreen>
             children: [
               if (_loading == null) ...[
                 const Text(
-                  'Небольшая подборка: до трёх слов SRS, тематическое задание и практика написания.',
+                  'Небольшая подборка: повторения SRS, задание и практика написания.',
                 ),
                 Wrap(
                   spacing: 8,
@@ -270,10 +283,10 @@ class _QuickSessionScreenState extends State<QuickSessionScreen>
                               ),
                               title: Text(switch (plan.stages[index]) {
                                 QuickStage.reviews =>
-                                  'Повторить слова: ${plan.reviews.length}',
-                                QuickStage.exercise => plan.lesson.title,
+                                  'Повторить карточки: ${plan.reviews.length}',
+                                QuickStage.exercise => plan.title,
                                 QuickStage.handwriting =>
-                                  'Написать и сохранить иероглиф ${plan.character.hanzi}',
+                                  'Написать и сохранить иероглиф ${plan.character!.hanzi}',
                               }),
                               subtitle: _done.contains(plan.stages[index])
                                   ? const Text('Выполнено')

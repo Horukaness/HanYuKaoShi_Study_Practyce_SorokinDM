@@ -67,6 +67,11 @@ class CatalogTask {
   final List<String> acceptedAnswers;
   final String? audio;
   final String? image;
+  Iterable<String> get media => [
+    ?audio,
+    ?image,
+    ...options.map((option) => option.image).whereType<String>(),
+  ];
   String get correctAnswer => kind == 'choice'
       ? options.firstWhere((option) => option.correct).text
       : kind == 'sentence'
@@ -83,6 +88,7 @@ class CatalogLesson {
     required this.theory,
     required this.wordIds,
     required this.tasks,
+    this.stableKey = '',
   });
   final String id;
   final String remoteId;
@@ -91,6 +97,9 @@ class CatalogLesson {
   final String theory;
   final List<String> wordIds;
   final List<CatalogTask> tasks;
+  final String stableKey;
+  bool get isDialogue => stableKey.startsWith('dialogue-');
+  bool get isThematic => stableKey.startsWith('thematic-');
 }
 
 class InstalledCatalog {
@@ -311,6 +320,7 @@ class InstalledCatalog {
       return CatalogLesson(
         id: lessonIds[row['stable_key']] ?? id,
         remoteId: id,
+        stableKey: row['stable_key'] as String? ?? '',
         level: row['hsk_level_id'] as int,
         title: row['title'] as String,
         theory: row['theory'] as String,

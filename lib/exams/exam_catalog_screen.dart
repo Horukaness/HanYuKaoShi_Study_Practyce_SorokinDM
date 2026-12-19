@@ -78,6 +78,7 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
     String? materialMessage;
     try {
       final repository = ExamStoreScope.of(context);
+      final content = ContentScope.read(context);
       final pending = await (_pending ?? repository.draft(paper.id));
       if (pending == null &&
           !paper.isSectionPractice &&
@@ -88,7 +89,10 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
       if (pending == null ||
           (!pending.isFinished &&
               pending.remaining(DateTime.now()) > Duration.zero)) {
-        await const ExamMaterials().verify(pending?.paper ?? paper);
+        await const ExamMaterials().verify(
+          pending?.paper ?? paper,
+          verifyFiles: content?.verifyFiles,
+        );
       }
       final session = pending ?? ExamSession(paper);
       if (pending == null) await repository.save(session);

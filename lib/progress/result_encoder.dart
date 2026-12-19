@@ -70,6 +70,7 @@ class ResultEncoder {
     final payload = event.payload;
     final answers = <Map<String, dynamic>>[];
     String? lessonId, testId, section;
+    String? reviewSourceId;
     late String startedAt, completedAt;
     String time(dynamic value) => DateTime.fromMillisecondsSinceEpoch(
       (value as int) * 1000,
@@ -83,6 +84,10 @@ class ResultEncoder {
           .cast<Map<String, dynamic>>();
       if (details.length != 1) return null;
       final row = details.single;
+      if (payload['exercise_type'] == 'mistakeReview') {
+        reviewSourceId = row['sourceResultId'] as String?;
+        if (reviewSourceId == null) return null;
+      }
       final item = answer(
         task,
         option: row['selectedOptionId'] as String?,
@@ -167,6 +172,7 @@ class ResultEncoder {
       'completedAt': completedAt,
       'answers': answers,
       'snapshot': const <String, dynamic>{},
+      'reviewSourceId': ?reviewSourceId,
     };
   }
 }

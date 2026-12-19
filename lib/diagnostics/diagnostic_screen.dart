@@ -89,7 +89,8 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
 
   Future<void> _start() async {
     if (_starting) return;
-    final catalog = ContentScope.read(context)?.catalog;
+    final content = ContentScope.read(context);
+    final catalog = content?.catalog;
     setState(() {
       _starting = true;
       _error = null;
@@ -107,6 +108,11 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
                 : diagnosticContentVersion,
           );
       if (!session.isFinished) {
+        await content?.verifyFiles(
+          session.questions
+              .map((question) => question.audioAsset)
+              .whereType<String>(),
+        );
         await verifyDiagnosticMaterials(questions: session.questions);
       }
       if (pending == null) await widget.drafts.save(session);

@@ -4,6 +4,8 @@ import '../dictionary/word_repository.dart';
 import 'exercise_result_repository.dart';
 import 'lesson_catalog.dart';
 import 'thematic_lessons.dart';
+import '../content/content_scope.dart';
+import '../content/catalog_practice_screen.dart';
 
 class LessonTopicsScreen extends StatelessWidget {
   const LessonTopicsScreen({
@@ -17,6 +19,14 @@ class LessonTopicsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final catalog = ContentScope.maybeOf(context)?.catalog;
+    if (catalog != null) {
+      return CatalogPracticeScreen(
+        catalog: catalog,
+        results: resultRepository,
+        mode: CatalogPractice.thematic,
+      );
+    }
     final topics = thematicLessons.map((lesson) => lesson.topic!).toSet();
     return Scaffold(
       appBar: AppBar(title: const Text('Тематические задания')),

@@ -14,6 +14,7 @@ import '../storage/progress_tables.dart';
 import 'content_download_repository.dart';
 import 'content_version.dart';
 import 'installed_catalog.dart';
+import 'content_integrity.dart';
 
 class InstalledContentRepository extends ChangeNotifier {
   InstalledContentRepository(this.database);
@@ -27,6 +28,13 @@ class InstalledContentRepository extends ChangeNotifier {
 
   Future<void> initialize() => _loading ??= _load();
 
+  InstalledCatalog? version(String versionId) {
+    final matches = _history.values.where(
+      (item) => item.versionId == versionId,
+    );
+    return matches.length == 1 ? matches.single : null;
+  }
+
   Future<void> _load() async {
     try {
       final row = await database.customSelect(
@@ -37,18 +45,24 @@ class InstalledContentRepository extends ChangeNotifier {
           .customSelect('SELECT * FROM content_packages ORDER BY installed_at')
           .get();
       for (final saved in history) {
-        final item = DownloadedContent(
-          server: parseServerAddress(saved.read<String>('server')),
-          directory: Directory(saved.read<String>('directory')),
-          manifest: ContentManifest.fromJson(
-            jsonDecode(saved.read<String>('manifest_json')) as ContentRow,
-          ),
-        );
-        _history['${item.server}/${item.manifest.version.id}'] =
-            InstalledCatalog(
-              download: item,
-              payload: saved.read<String>('payload_json'),
-            );
+        try {
+          final item = DownloadedContent(
+            server: parseServerAddress(saved.read<String>('server')),
+            directory: Directory(saved.read<String>('directory')),
+            manifest: ContentManifest.fromJson(
+              jsonDecode(saved.read<String>('manifest_json')) as ContentRow,
+            ),
+          );
+          ContentIntegrity(item)
+              .verifyPayload(saved.read<String>('payload_json'));
+          _history['${item.server}/${item.manifest.version.id}'] =
+              InstalledCatalog(
+                download: item,
+                payload: saved.read<String>('payload_json'),
+              );
+        } catch (_) {
+          continue;
+        }
       }
       if (row == null) return;
       final download = DownloadedContent(
@@ -58,7 +72,8 @@ class InstalledContentRepository extends ChangeNotifier {
           jsonDecode(row.read<String>('manifest_json')) as ContentRow,
         ),
       );
-      await _verify(download);
+      ContentIntegrity(download)
+          .verifyPayload(row.read<String>('payload_json'));
       catalog = InstalledCatalog(
         download: download,
         payload: row.read<String>('payload_json'),
@@ -67,6 +82,77 @@ class InstalledContentRepository extends ChangeNotifier {
     } catch (_) {
       error = 'Не удалось открыть установленный пакет. Повторите загрузку материалов.';
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> verifyFiles(Iterable<String> paths) async {
+    await initialize();
+    for (final path in paths.toSet()) {
+      final uri = Uri.tryParse(path);
+      if (uri?.scheme != 'file') continue;
+      InstalledCatalog? owner;
+      for (final item in _history.values) {
+        if (item.download.manifest.files.any(
+          (file) => item.download.file(file).absolute.uri == uri,
+        )) {
+          owner = item;
+          break;
+        }
+      }
+      if (owner != null) {
+        await ContentIntegrity(owner.download).verifyFiles([path]);
+        continue;
+      }
+      await _verifyPreviousDownload(uri!);
+    }
+  }
+
+  Future<void> _verifyPreviousDownload(Uri uri) async {
+    try {
+      final file = File.fromUri(uri);
+      final directory = file.parent.parent;
+      final root = await directory.parent.resolveSymbolicLinks();
+      final allowed = <String>{};
+      for (final item in _history.values) {
+        allowed.add(
+          await item.download.directory.parent.resolveSymbolicLinks(),
+        );
+      }
+      final resolvedDirectory = Directory(
+        await directory.resolveSymbolicLinks(),
+      );
+      if (!allowed.contains(root) ||
+          resolvedDirectory.parent.absolute.uri !=
+              Directory(root).absolute.uri ||
+          file.parent.absolute.uri !=
+              Directory('${directory.path}/files').absolute.uri) {
+        throw const FormatException('Unknown download');
+      }
+      final receipt = jsonDecode(
+        await File('${directory.path}/receipt.json').readAsString(),
+      ) as ContentRow;
+      final manifest = ContentManifest.fromJson(
+        jsonDecode(await File('${directory.path}/manifest.json').readAsString())
+            as ContentRow,
+      );
+      final known = _history['${receipt['server']}/${manifest.version.id}'];
+      if (known == null ||
+          known.download.manifest.version.sha256 != manifest.version.sha256) {
+        throw const FormatException('Unknown version');
+      }
+      await ContentIntegrity(
+        DownloadedContent(
+          server: known.download.server,
+          directory: directory,
+          manifest: known.download.manifest,
+        ),
+      ).verifyFiles([uri.toString()]);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw const ApiException(
+        'Не удалось проверить учебный файл. Загрузите материалы повторно.',
+      );
     }
   }
 

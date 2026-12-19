@@ -49,6 +49,20 @@ public sealed class ProgressRepository(ApiDbContext database)
         var package = document.RootElement;
         var tasks = package.GetProperty("tasks").EnumerateArray().ToDictionary(item => item.GetProperty("id").GetGuid());
         var options = package.GetProperty("options").EnumerateArray().ToDictionary(item => item.GetProperty("id").GetGuid());
+        if (request.ReviewSourceId is Guid reviewSource)
+        {
+            if (request.Kind != "exercise" || reviewSource == request.SourceId || request.Answers.Count != 1)
+                throw new ArgumentException("Invalid mistake review");
+            var original = await database.Database.SqlQuery<JsonPayload>($"""
+                SELECT payload_json::text AS "Payload" FROM api.progress_event
+                WHERE user_id={user} AND source_id={reviewSource} AND source_kind='exercise'
+                """).SingleOrDefaultAsync(cancellationToken) ?? throw new ArgumentException("Unknown review source");
+            var source = JsonSerializer.Deserialize<ProgressRequest>(original.Payload) ?? throw new ArgumentException("Invalid review source");
+            if (source.ReviewSourceId is not null || source.VersionId != request.VersionId || source.LessonId != request.LessonId ||
+                source.Answers.Count != 1 || source.Answers[0].TaskId != request.Answers[0].TaskId ||
+                !tasks.TryGetValue(source.Answers[0].TaskId, out var sourceTask) || Grade(package, sourceTask, source.Answers[0]))
+                throw new ArgumentException("Invalid review source");
+        }
         HashSet<Guid> expected;
         if (request.Kind == "exercise")
         {

@@ -7,8 +7,13 @@ import 'exam_paper.dart';
 class ExamMaterials {
   const ExamMaterials();
 
-  Future<void> verify(ExamPaper paper, {AssetBundle? bundle}) async {
+  Future<void> verify(
+    ExamPaper paper, {
+    AssetBundle? bundle,
+    Future<void> Function(Iterable<String>)? verifyFiles,
+  }) async {
     paper.validate();
+    await verifyFiles?.call(paper.assets);
     final audio = paper.questions
         .map((q) => q.audio)
         .whereType<String>()

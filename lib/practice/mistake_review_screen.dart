@@ -8,6 +8,8 @@ import 'audio_prompt.dart';
 import 'local_practice_tasks.dart';
 import 'mistake_queue.dart';
 import 'practice_task.dart';
+import '../content/content_scope.dart';
+import '../content/catalog_lesson_screen.dart';
 
 class MistakeReviewScreen extends StatefulWidget {
   const MistakeReviewScreen({
@@ -60,6 +62,25 @@ class _MistakeReviewScreenState extends State<MistakeReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final entry = widget.entry;
+    final catalog = ContentScope.maybeOf(context)
+        ?.version(entry.source.contentVersion);
+    if (catalog != null) {
+      final lessons = catalog.lessons.where(
+        (lesson) => lesson.id == entry.source.lessonId,
+      );
+      final task = catalog.tasks[entry.source.exerciseId];
+      if (lessons.length == 1 &&
+          task != null &&
+          lessons.single.tasks.any((item) => item.id == task.id)) {
+        return CatalogTaskScreen(
+          catalog: catalog,
+          lesson: lessons.single,
+          task: task,
+          results: widget.repository,
+          sourceResultId: entry.source.id,
+        );
+      }
+    }
     final task = practiceTaskFor(entry.source.exerciseId);
     final listening = entry.source.exerciseType == ExerciseType.listening;
     final available =

@@ -1,6 +1,6 @@
 {
-  "code": "hanyu-hsk1-hsk2-v2",
-  "description": "Учебный каталог, полные тренировочные варианты HSK 1 и HSK 2, входная диагностика.",
+  "code": "hanyu-hsk1-hsk2-v3",
+  "description": "Учебный каталог, тематические задания, мини-диалоги, полные тренировочные варианты HSK 1 и HSK 2, входная диагностика.",
   "media": [
     {
       "key": "2c34949e-0eea-5421-9ad6-0169818b1efb",
@@ -2164,6 +2164,156 @@
         "prompt": "Прослушайте слово и выберите перевод.",
         "explanation": "发现 (fāxiàn) — «обнаруживать, замечать».",
         "media_asset_id": "media:assets/audio/faxian.ogg"
+      },
+      {
+        "id": "practice-task-introductions-name-001",
+        "stable_key": "practice-task-introductions-name-001",
+        "hsk_level_id": 1,
+        "type_code": "fill_blank",
+        "skill": "grammar",
+        "prompt": "Скажите: «Меня зовут Сяомин».\n我___小明。",
+        "explanation": "叫 (jiào) употребляется, когда называют имя: 我叫小明。",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-0",
+        "stable_key": "practice-task-introductions-dialogue-001-0",
+        "hsk_level_id": 1,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "你叫什么名字？",
+        "explanation": "什么名字 — «какое имя». Ответ называет имя человека.",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-1",
+        "stable_key": "practice-task-introductions-dialogue-001-1",
+        "hsk_level_id": 1,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "你是哪国人？",
+        "explanation": "哪国人 спрашивает о стране, из которой человек родом.",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-2",
+        "stable_key": "practice-task-introductions-dialogue-001-2",
+        "hsk_level_id": 1,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "你多大了？",
+        "explanation": "多大 спрашивает о возрасте. 十八岁 — «восемнадцать лет».",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-drink-001",
+        "stable_key": "practice-task-food-drink-001",
+        "hsk_level_id": 2,
+        "type_code": "fill_blank",
+        "skill": "grammar",
+        "prompt": "Выберите глагол для заказа чая.\n我想___茶。",
+        "explanation": "喝 (hē) — «пить». С чаем употребляется 喝茶.",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-0",
+        "stable_key": "practice-task-food-dialogue-001-0",
+        "hsk_level_id": 2,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "你想喝什么？",
+        "explanation": "喝 означает «пить». Чай относится к напиткам.",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-1",
+        "stable_key": "practice-task-food-dialogue-001-1",
+        "hsk_level_id": 2,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "你想吃什么？",
+        "explanation": "吃 означает «есть». 米饭 — «варёный рис».",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-2",
+        "stable_key": "practice-task-food-dialogue-001-2",
+        "hsk_level_id": 2,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "你要几杯茶？",
+        "explanation": "几杯 спрашивает о количестве чашек. 一杯 — «одна чашка».",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-study-plan-001",
+        "stable_key": "practice-task-study-plan-001",
+        "hsk_level_id": 3,
+        "type_code": "fill_blank",
+        "skill": "grammar",
+        "prompt": "Скажите, что планируете завтра пойти в библиотеку.\n我___明天去图书馆。",
+        "explanation": "打算 (dǎsuàn) выражает план. 已经 означает «уже», 正在 — действие в процессе.",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-study-result-001",
+        "stable_key": "practice-task-study-result-001",
+        "hsk_level_id": 3,
+        "type_code": "sentence_order",
+        "skill": "grammar",
+        "prompt": "Составьте: «Я наконец дописал домашнюю работу». Начните с 我.",
+        "explanation": "终于 стоит перед 写完. 写完作业 означает «закончить писать домашнюю работу».",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-thanks-001",
+        "stable_key": "practice-listening-thanks-001",
+        "hsk_level_id": 1,
+        "type_code": "audio_choice",
+        "skill": "listening",
+        "prompt": "Прослушайте запись и выберите перевод слова.",
+        "explanation": "谢谢 (xièxie) — «спасибо». Второй слог обычно произносится нейтральным тоном.",
+        "media_asset_id": "2c34949e-0eea-5421-9ad6-0169818b1efb"
+      },
+      {
+        "id": "practice-listening-but-001",
+        "stable_key": "practice-listening-but-001",
+        "hsk_level_id": 2,
+        "type_code": "audio_choice",
+        "skill": "listening",
+        "prompt": "Прослушайте запись и выберите перевод союза.",
+        "explanation": "但是 (dànshì) — «но, однако». Союз связывает противопоставленные части предложения.",
+        "media_asset_id": "7061cb55-0e5e-5d95-a04e-f5ce51d1ba98"
+      },
+      {
+        "id": "practice-dialogue-introduction-001",
+        "stable_key": "practice-dialogue-introduction-001",
+        "hsk_level_id": 1,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "小明：你好！你叫什么名字？\nВы：___",
+        "explanation": "Сяомин: «Привет! Как тебя зовут?»\nОтвет: «Меня зовут Анна».\n叫什么名字 спрашивает об имени. Возраст и любимый напиток не отвечают на этот вопрос.",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-cafe-001",
+        "stable_key": "practice-dialogue-cafe-001",
+        "hsk_level_id": 2,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "Официант: 你想喝什么？\nВы: 我想喝茶。\nОфициант: 你要几杯？\nВы: ___",
+        "explanation": "Официант: «Что вы хотите выпить?»\nВы: «Я хочу чаю».\nОфициант: «Сколько чашек?»\nОтвет: «Одну чашку, спасибо».\n几杯 спрашивает о количестве чашек. 一杯 — «одна чашка».",
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-shop-001",
+        "stable_key": "practice-dialogue-shop-001",
+        "hsk_level_id": 3,
+        "type_code": "question_answer",
+        "skill": "vocabulary",
+        "prompt": "Продавец: 你觉得这件衣服怎么样？\nВы: 颜色很好，但是太贵了。\nПродавец: 那你想看看便宜一点儿的吗？\nВы: ___",
+        "explanation": "Продавец: «Как вам эта одежда?»\nВы: «Цвет хороший, но слишком дорого».\nПродавец: «Хотите посмотреть что-нибудь подешевле?»\nОтвет: «Хорошо, покажите, пожалуйста».\n便宜一点儿 — «немного дешевле». Ответ выражает согласие посмотреть другой вариант.",
+        "media_asset_id": null
       }
     ],
     "options": [
@@ -5886,6 +6036,342 @@
         "text_value": "обнаруживать",
         "is_correct": true,
         "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-name-001-option-0",
+        "task_id": "practice-task-introductions-name-001",
+        "position": 0,
+        "text_value": "喝",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-name-001-option-1",
+        "task_id": "practice-task-introductions-name-001",
+        "position": 1,
+        "text_value": "叫",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-name-001-option-2",
+        "task_id": "practice-task-introductions-name-001",
+        "position": 2,
+        "text_value": "看",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-0-option-0",
+        "task_id": "practice-task-introductions-dialogue-001-0",
+        "position": 0,
+        "text_value": "我是中国人。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-0-option-1",
+        "task_id": "practice-task-introductions-dialogue-001-0",
+        "position": 1,
+        "text_value": "我十八岁。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-0-option-2",
+        "task_id": "practice-task-introductions-dialogue-001-0",
+        "position": 2,
+        "text_value": "我叫小明。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-1-option-0",
+        "task_id": "practice-task-introductions-dialogue-001-1",
+        "position": 0,
+        "text_value": "我是中国人。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-1-option-1",
+        "task_id": "practice-task-introductions-dialogue-001-1",
+        "position": 1,
+        "text_value": "我十八岁。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-1-option-2",
+        "task_id": "practice-task-introductions-dialogue-001-1",
+        "position": 2,
+        "text_value": "我叫小明。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-2-option-0",
+        "task_id": "practice-task-introductions-dialogue-001-2",
+        "position": 0,
+        "text_value": "我是中国人。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-2-option-1",
+        "task_id": "practice-task-introductions-dialogue-001-2",
+        "position": 1,
+        "text_value": "我十八岁。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-introductions-dialogue-001-2-option-2",
+        "task_id": "practice-task-introductions-dialogue-001-2",
+        "position": 2,
+        "text_value": "我叫小明。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-drink-001-option-0",
+        "task_id": "practice-task-food-drink-001",
+        "position": 0,
+        "text_value": "喝",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-drink-001-option-1",
+        "task_id": "practice-task-food-drink-001",
+        "position": 1,
+        "text_value": "吃",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-drink-001-option-2",
+        "task_id": "practice-task-food-drink-001",
+        "position": 2,
+        "text_value": "写",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-0-option-0",
+        "task_id": "practice-task-food-dialogue-001-0",
+        "position": 0,
+        "text_value": "我要一杯茶。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-0-option-1",
+        "task_id": "practice-task-food-dialogue-001-0",
+        "position": 1,
+        "text_value": "我想吃米饭。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-0-option-2",
+        "task_id": "practice-task-food-dialogue-001-0",
+        "position": 2,
+        "text_value": "我想喝茶。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-1-option-0",
+        "task_id": "practice-task-food-dialogue-001-1",
+        "position": 0,
+        "text_value": "我要一杯茶。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-1-option-1",
+        "task_id": "practice-task-food-dialogue-001-1",
+        "position": 1,
+        "text_value": "我想吃米饭。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-1-option-2",
+        "task_id": "practice-task-food-dialogue-001-1",
+        "position": 2,
+        "text_value": "我想喝茶。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-2-option-0",
+        "task_id": "practice-task-food-dialogue-001-2",
+        "position": 0,
+        "text_value": "我要一杯茶。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-2-option-1",
+        "task_id": "practice-task-food-dialogue-001-2",
+        "position": 1,
+        "text_value": "我想吃米饭。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-food-dialogue-001-2-option-2",
+        "task_id": "practice-task-food-dialogue-001-2",
+        "position": 2,
+        "text_value": "我想喝茶。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-study-plan-001-option-0",
+        "task_id": "practice-task-study-plan-001",
+        "position": 0,
+        "text_value": "已经",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-study-plan-001-option-1",
+        "task_id": "practice-task-study-plan-001",
+        "position": 1,
+        "text_value": "打算",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-task-study-plan-001-option-2",
+        "task_id": "practice-task-study-plan-001",
+        "position": 2,
+        "text_value": "正在",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-thanks-001-option-0",
+        "task_id": "practice-listening-thanks-001",
+        "position": 0,
+        "text_value": "до свидания",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-thanks-001-option-1",
+        "task_id": "practice-listening-thanks-001",
+        "position": 1,
+        "text_value": "спасибо",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-thanks-001-option-2",
+        "task_id": "practice-listening-thanks-001",
+        "position": 2,
+        "text_value": "пожалуйста",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-but-001-option-0",
+        "task_id": "practice-listening-but-001",
+        "position": 0,
+        "text_value": "потому что",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-but-001-option-1",
+        "task_id": "practice-listening-but-001",
+        "position": 1,
+        "text_value": "поэтому",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-listening-but-001-option-2",
+        "task_id": "practice-listening-but-001",
+        "position": 2,
+        "text_value": "но",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-introduction-001-option-0",
+        "task_id": "practice-dialogue-introduction-001",
+        "position": 0,
+        "text_value": "我叫安娜。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-introduction-001-option-1",
+        "task_id": "practice-dialogue-introduction-001",
+        "position": 1,
+        "text_value": "我十八岁。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-introduction-001-option-2",
+        "task_id": "practice-dialogue-introduction-001",
+        "position": 2,
+        "text_value": "我喜欢喝茶。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-cafe-001-option-0",
+        "task_id": "practice-dialogue-cafe-001",
+        "position": 0,
+        "text_value": "茶很好喝。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-cafe-001-option-1",
+        "task_id": "practice-dialogue-cafe-001",
+        "position": 1,
+        "text_value": "我要一杯，谢谢。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-cafe-001-option-2",
+        "task_id": "practice-dialogue-cafe-001",
+        "position": 2,
+        "text_value": "我在学校学习。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-shop-001-option-0",
+        "task_id": "practice-dialogue-shop-001",
+        "position": 0,
+        "text_value": "好的，请拿给我看看。",
+        "is_correct": true,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-shop-001-option-1",
+        "task_id": "practice-dialogue-shop-001",
+        "position": 1,
+        "text_value": "我昨天去了图书馆。",
+        "is_correct": false,
+        "media_asset_id": null
+      },
+      {
+        "id": "practice-dialogue-shop-001-option-2",
+        "task_id": "practice-dialogue-shop-001",
+        "position": 2,
+        "text_value": "今天的作业很多。",
+        "is_correct": false,
+        "media_asset_id": null
       }
     ],
     "tokens": [
@@ -5906,6 +6392,36 @@
         "task_id": "26441fe2-0745-55be-9a79-2e09784546ec",
         "text_value": "忙",
         "correct_position": 2
+      },
+      {
+        "id": "practice-task-study-result-001-token-0",
+        "task_id": "practice-task-study-result-001",
+        "text_value": "我",
+        "correct_position": 0
+      },
+      {
+        "id": "practice-task-study-result-001-token-1",
+        "task_id": "practice-task-study-result-001",
+        "text_value": "终于",
+        "correct_position": 1
+      },
+      {
+        "id": "practice-task-study-result-001-token-2",
+        "task_id": "practice-task-study-result-001",
+        "text_value": "写完",
+        "correct_position": 2
+      },
+      {
+        "id": "practice-task-study-result-001-token-3",
+        "task_id": "practice-task-study-result-001",
+        "text_value": "作业",
+        "correct_position": 3
+      },
+      {
+        "id": "practice-task-study-result-001-token-4",
+        "task_id": "practice-task-study-result-001",
+        "text_value": "了",
+        "correct_position": 4
       }
     ],
     "acceptedAnswers": [
@@ -7094,6 +7610,16 @@
         "task_id": "diagnostic-3-listening-2",
         "media_asset_id": "media:assets/audio/faxian.ogg",
         "position": 0
+      },
+      {
+        "task_id": "practice-listening-thanks-001",
+        "media_asset_id": "2c34949e-0eea-5421-9ad6-0169818b1efb",
+        "position": 0
+      },
+      {
+        "task_id": "practice-listening-but-001",
+        "media_asset_id": "7061cb55-0e5e-5d95-a04e-f5ce51d1ba98",
+        "position": 0
       }
     ],
     "lessons": [
@@ -7116,6 +7642,78 @@
         "stable_key": "contrast",
         "hsk_level_id": 2,
         "content_version_id": "755e6b96-f624-5e58-978f-46af8b739e76"
+      },
+      {
+        "id": "thematic-lesson-introductions-001",
+        "stable_key": "thematic-lesson-introductions-001",
+        "hsk_level_id": 1,
+        "title": "Знакомство: Как представиться",
+        "theory": "你叫什么名字？(Nǐ jiào shénme míngzi?) — «Как тебя зовут?» Чтобы ответить, поставьте имя после 我叫: 我叫小明。— «Меня зовут Сяомин».\n\n你是哪国人？(Nǐ shì nǎ guó rén?) — «Из какой ты страны?» Например: 我是中国人。(Wǒ shì Zhōngguó rén.) — «Я китаец / китаянка».",
+        "position": 1,
+        "is_enabled": true
+      },
+      {
+        "id": "thematic-lesson-food-001",
+        "stable_key": "thematic-lesson-food-001",
+        "hsk_level_id": 2,
+        "title": "Еда и напитки: Заказываем в кафе",
+        "theory": "你想喝什么？(Nǐ xiǎng hē shénme?) — «Что ты хочешь выпить?» 我想喝茶。(Wǒ xiǎng hē chá.) — «Я хочу выпить чаю». 喝 означает «пить», 吃 — «есть».\n\nВежливая просьба: 请给我一杯茶。(Qǐng gěi wǒ yì bēi chá.) — «Дайте мне, пожалуйста, чашку чая». 杯 — счётное слово для чашек и стаканов.",
+        "position": 1,
+        "is_enabled": true
+      },
+      {
+        "id": "thematic-lesson-study-001",
+        "stable_key": "thematic-lesson-study-001",
+        "hsk_level_id": 3,
+        "title": "Учёба: Планы и результат",
+        "theory": "我打算明天去图书馆。(Wǒ dǎsuàn míngtiān qù túshūguǎn.) — «Я планирую завтра пойти в библиотеку». 打算 обозначает намерение; 明天 — «завтра».\n\n我终于写完作业了。(Wǒ zhōngyú xiě wán zuòyè le.) — «Я наконец дописал домашнюю работу». 完 после 写 указывает на завершение действия. 终于 подчёркивает долгожданный результат.",
+        "position": 0,
+        "is_enabled": true
+      },
+      {
+        "id": "listening-listening-thanks-001",
+        "stable_key": "listening-listening-thanks-001",
+        "hsk_level_id": 1,
+        "title": "Аудирование HSK 1",
+        "theory": "谢谢 (xièxie) — «спасибо». Второй слог обычно произносится нейтральным тоном.",
+        "position": 2,
+        "is_enabled": true
+      },
+      {
+        "id": "listening-listening-but-001",
+        "stable_key": "listening-listening-but-001",
+        "hsk_level_id": 2,
+        "title": "Аудирование HSK 2",
+        "theory": "但是 (dànshì) — «но, однако». Союз связывает противопоставленные части предложения.",
+        "position": 2,
+        "is_enabled": true
+      },
+      {
+        "id": "dialogue-dialogue-introduction-001",
+        "stable_key": "dialogue-dialogue-introduction-001",
+        "hsk_level_id": 1,
+        "title": "Знакомство",
+        "theory": "Сяомин: «Привет! Как тебя зовут?»\nОтвет: «Меня зовут Анна».\n叫什么名字 спрашивает об имени. Возраст и любимый напиток не отвечают на этот вопрос.",
+        "position": 3,
+        "is_enabled": true
+      },
+      {
+        "id": "dialogue-dialogue-cafe-001",
+        "stable_key": "dialogue-dialogue-cafe-001",
+        "hsk_level_id": 2,
+        "title": "В кафе",
+        "theory": "Официант: «Что вы хотите выпить?»\nВы: «Я хочу чаю».\nОфициант: «Сколько чашек?»\nОтвет: «Одну чашку, спасибо».\n几杯 спрашивает о количестве чашек. 一杯 — «одна чашка».",
+        "position": 3,
+        "is_enabled": true
+      },
+      {
+        "id": "dialogue-dialogue-shop-001",
+        "stable_key": "dialogue-dialogue-shop-001",
+        "hsk_level_id": 3,
+        "title": "В магазине",
+        "theory": "Продавец: «Как вам эта одежда?»\nВы: «Цвет хороший, но слишком дорого».\nПродавец: «Хотите посмотреть что-нибудь подешевле?»\nОтвет: «Хорошо, покажите, пожалуйста».\n便宜一点儿 — «немного дешевле». Ответ выражает согласие посмотреть другой вариант.",
+        "position": 1,
+        "is_enabled": true
       }
     ],
     "lessonWords": [
@@ -7155,6 +7753,81 @@
         "task_id": "26441fe2-0745-55be-9a79-2e09784546ec",
         "position": 3,
         "lesson_id": "accc78da-6251-5337-a3cf-26757d3afdc0"
+      },
+      {
+        "lesson_id": "thematic-lesson-introductions-001",
+        "task_id": "practice-task-introductions-name-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "thematic-lesson-introductions-001",
+        "task_id": "practice-task-introductions-dialogue-001-0",
+        "position": 1
+      },
+      {
+        "lesson_id": "thematic-lesson-introductions-001",
+        "task_id": "practice-task-introductions-dialogue-001-1",
+        "position": 2
+      },
+      {
+        "lesson_id": "thematic-lesson-introductions-001",
+        "task_id": "practice-task-introductions-dialogue-001-2",
+        "position": 3
+      },
+      {
+        "lesson_id": "thematic-lesson-food-001",
+        "task_id": "practice-task-food-drink-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "thematic-lesson-food-001",
+        "task_id": "practice-task-food-dialogue-001-0",
+        "position": 1
+      },
+      {
+        "lesson_id": "thematic-lesson-food-001",
+        "task_id": "practice-task-food-dialogue-001-1",
+        "position": 2
+      },
+      {
+        "lesson_id": "thematic-lesson-food-001",
+        "task_id": "practice-task-food-dialogue-001-2",
+        "position": 3
+      },
+      {
+        "lesson_id": "thematic-lesson-study-001",
+        "task_id": "practice-task-study-plan-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "thematic-lesson-study-001",
+        "task_id": "practice-task-study-result-001",
+        "position": 1
+      },
+      {
+        "lesson_id": "listening-listening-thanks-001",
+        "task_id": "practice-listening-thanks-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "listening-listening-but-001",
+        "task_id": "practice-listening-but-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "dialogue-dialogue-introduction-001",
+        "task_id": "practice-dialogue-introduction-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "dialogue-dialogue-cafe-001",
+        "task_id": "practice-dialogue-cafe-001",
+        "position": 0
+      },
+      {
+        "lesson_id": "dialogue-dialogue-shop-001",
+        "task_id": "practice-dialogue-shop-001",
+        "position": 0
       }
     ],
     "tests": [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../content/content_scope.dart';
 import '../content/catalog_lessons_screen.dart';
+import '../content/catalog_practice_screen.dart';
 
 import '../dictionary/word_repository.dart';
 import 'exercise_result_repository.dart';
@@ -37,9 +38,10 @@ class _LessonCatalogState extends State<LessonCatalog> {
     super.initState();
     _hskLevel = widget.initialLevel;
     if (widget.topic != null) {
-      _hskLevel = localLessons
-          .firstWhere((lesson) => lesson.topic == widget.topic)
-          .hskLevel;
+      final matches = localLessons.where(
+        (lesson) => lesson.topic == widget.topic,
+      );
+      if (matches.isNotEmpty) _hskLevel = matches.first.hskLevel;
     }
     _completedExercises = widget.resultRepository.watchCompletedExercises();
   }
@@ -47,7 +49,14 @@ class _LessonCatalogState extends State<LessonCatalog> {
   @override
   Widget build(BuildContext context) {
     final catalog = ContentScope.maybeOf(context)?.catalog;
-    if (catalog != null && widget.topic == null) {
+    if (catalog != null && widget.topic != null) {
+      return CatalogPracticeScreen(
+        catalog: catalog,
+        results: widget.resultRepository,
+        mode: CatalogPractice.thematic,
+      );
+    }
+    if (catalog != null) {
       return CatalogLessonsScreen(
         catalog: catalog,
         words: widget.wordRepository,

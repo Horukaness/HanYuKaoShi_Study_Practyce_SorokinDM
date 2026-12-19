@@ -12,7 +12,8 @@ class CharacterRepository {
   final _cache = <String, CharacterStrokes>{};
 
   Future<CharacterStrokes> load(StudyCharacter character) async {
-    if (_cache[character.id] case final cached?) return cached;
+    final key = character.strokesPath ?? character.id;
+    if (_cache[key] case final cached?) return cached;
     final json = jsonDecode(
       character.strokesPath != null
           ? await File.fromUri(Uri.parse(character.strokesPath!)).readAsString()
@@ -22,7 +23,7 @@ class CharacterRepository {
             ),
     );
     final strokes = CharacterStrokes.fromJson(json as Map<String, dynamic>);
-    _cache[character.id] = strokes;
+    _cache[key] = strokes;
     return strokes;
   }
 }

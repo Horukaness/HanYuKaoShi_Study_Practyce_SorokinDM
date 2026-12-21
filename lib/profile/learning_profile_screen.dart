@@ -8,7 +8,7 @@ import '../lessons/exercise_history_screen.dart';
 import '../lessons/exercise_result_repository.dart';
 import '../lessons/learning_statistics.dart';
 import '../lessons/lesson_progress.dart';
-import '../lessons/local_lessons.dart';
+import '../lessons/lesson_summary.dart';
 import 'study_activity_repository.dart';
 import 'study_calendar_screen.dart';
 import '../reminders/reminder_controller.dart';
@@ -275,36 +275,9 @@ class _LearningProfileScreenState extends State<LearningProfileScreen> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     final catalog = ContentScope.maybeOf(context)?.catalog;
-                    if (catalog != null) {
-                      final completed = catalog.lessons
-                          .where(
-                            (lesson) =>
-                                lesson.tasks.isNotEmpty &&
-                                lesson.tasks.every(
-                                  (task) => snapshot.data!.any(
-                                    (result) =>
-                                        result.lessonId == lesson.id &&
-                                        result.exerciseId == task.id &&
-                                        result.contentVersion ==
-                                            catalog.versionId,
-                                  ),
-                                ),
-                          )
-                          .length;
-                      return Text(
-                        'Пройдено уроков: $completed из ${catalog.lessons.length}',
-                      );
-                    }
-                    final completed = localLessons
-                        .where(
-                          (lesson) => LessonProgress.forLesson(
-                            lesson,
-                            snapshot.data!,
-                          ).isComplete,
-                        )
-                        .length;
+                    final progress = lessonSummary(snapshot.data!, catalog);
                     return Text(
-                      'Пройдено уроков: $completed из ${localLessons.length}',
+                      'Пройдено уроков: ${progress.completed} из ${progress.total}',
                     );
                   },
                 ),

@@ -45,17 +45,16 @@ class AccountRepository extends ChangeNotifier {
     AccountSession? local;
     if (json['session'] case final Map<String, dynamic> saved) {
       final previous = AccountSession.fromJson(saved);
+      final tokens = previous.tokens;
+      final active =
+          tokens != null &&
+          tokens.refreshExpiresAt.isAfter(DateTime.now().toUtc()) &&
+          !pending.any((item) => item['refreshToken'] == tokens.refreshToken);
       local = AccountSession(
         server: previous.server,
         profile: previous.profile,
-        tokens: null,
+        tokens: active ? tokens : null,
       );
-      if (previous.tokens case final tokens?) {
-        pending.add({
-          'server': previous.server.toString(),
-          'refreshToken': tokens.refreshToken,
-        });
-      }
     }
     await _save(local, pending);
   }

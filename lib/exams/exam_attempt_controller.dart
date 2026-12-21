@@ -18,6 +18,8 @@ class ExamAttemptController extends ChangeNotifier {
   String? error;
   ExamSession get session => _session;
 
+  Future<void> write(String id, String text) =>
+      _update((s) => s.write(id, text, _now()));
   Future<void> select(String id, int option) =>
       _update((s) => s.select(id, option, _now()));
   Future<void> moveTo(int index) => _update((s) => s.moveTo(index, _now()));

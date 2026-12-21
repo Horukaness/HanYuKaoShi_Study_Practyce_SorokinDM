@@ -41,12 +41,48 @@ class ExamQuestionView extends StatelessWidget {
     required this.question,
     this.selected,
     this.onSelected,
+    this.written,
+    this.onWritten,
     this.enabled = true,
   });
   final ExamQuestion question;
   final int? selected;
   final ValueChanged<int>? onSelected;
   final bool enabled;
+  final String? written;
+  final ValueChanged<String>? onWritten;
+  Future<void> _write(BuildContext context) async {
+    var value = written ?? '';
+    final answer = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(question.prompt),
+        content: TextFormField(
+          initialValue: value,
+          autofocus: true,
+          maxLength: 80,
+          onChanged: (s) => value = s,
+          decoration: const InputDecoration(labelText: 'Ответ на китайском'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, value),
+            child: const Text('Сохранить'),
+          ),
+        ],
+      ),
+    );
+    if (answer == null || !context.mounted) return;
+    if (onWritten != null) {
+      onWritten!(answer);
+    } else if (answer.trim().isNotEmpty) {
+      onSelected?.call(question.gradeWriting(answer));
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -66,35 +102,51 @@ class ExamQuestionView extends StatelessWidget {
         ),
       if (question.image != null)
         ExamImage(path: question.image!, label: 'Изображение задания'),
-      for (var i = 0; i < question.options.length; i++)
-        Card(
-          child: InkWell(
-            onTap: enabled && onSelected != null ? () => onSelected!(i) : null,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        selected == i
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(question.options[i].text)),
-                    ],
-                  ),
-                  if (question.options[i].image != null)
-                    ExamImage(
-                      path: question.options[i].image!,
-                      label: 'Изображение варианта ${i + 1}',
+      if (question.section == ExamSection.writing)
+        OutlinedButton(
+          onPressed: enabled && (onWritten != null || onSelected != null)
+              ? () => _write(context)
+              : null,
+          child: Text(
+            written ??
+                (selected == null
+                    ? (enabled ? 'Ввести ответ' : 'Нет ответа')
+                    : 'Ответ введён'),
+            style: const TextStyle(fontSize: 20),
+          ),
+        )
+      else
+        for (var i = 0; i < question.options.length; i++)
+          Card(
+            child: InkWell(
+              onTap: enabled && onSelected != null
+                  ? () => onSelected!(i)
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          selected == i
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(question.options[i].text)),
+                      ],
                     ),
-                ],
+                    if (question.options[i].image != null)
+                      ExamImage(
+                        path: question.options[i].image!,
+                        label: 'Изображение варианта ${i + 1}',
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
     ],
   );
 }

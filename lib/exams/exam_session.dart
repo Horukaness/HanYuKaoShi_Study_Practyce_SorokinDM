@@ -35,6 +35,22 @@ class ExamSession {
   final DateTime startedAt;
   DateTime get deadline => startedAt.add(paper.duration);
   int questionIndex = 0;
+  final _written = <String, String>{};
+  String? writtenAnswer(String id) => _written[id];
+  void write(String id, String text, DateTime now) {
+    if (isFinished || remaining(now) == Duration.zero) return;
+    final q = paper.questions.singleWhere(
+      (q) => q.id == id && q.section == ExamSection.writing,
+    );
+    if (text.trim().isEmpty) {
+      _answers.remove(id);
+      _written.remove(id);
+      return;
+    }
+    _written[id] = text.trim();
+    _answers[id] = q.gradeWriting(text);
+  }
+
   final _answers = <String, int>{};
   DateTime? _finishedAt;
   DateTime? get finishedAt => _finishedAt;
@@ -51,6 +67,7 @@ class ExamSession {
   void select(String id, int option, DateTime now) {
     if (isFinished || remaining(now) == Duration.zero) return;
     final question = paper.questions.singleWhere((q) => q.id == id);
+    if (question.section == ExamSection.writing) return;
     RangeError.checkValidIndex(option, question.options);
     _answers[id] = option;
   }
@@ -95,13 +112,14 @@ class ExamSession {
           question:
               '${q.section.label}, часть ${q.part}\n${q.instruction}\n${q.prompt}',
           selectedAnswer: _answers.containsKey(q.id)
-              ? q.options[_answers[q.id]!].text
+              ? _written[q.id] ?? q.options[_answers[q.id]!].text
               : 'Нет ответа',
           correctAnswer: q.options[q.correctIndex].text,
           explanation: [
             if (q.transcript != null) q.transcript!,
             q.explanation,
           ].join('\n'),
+          accepted: q.section == ExamSection.writing ? correct(q) : null,
           questionId: q.id,
           part: q.part,
           options: q.options.map((o) => o.text).toList(),
@@ -125,6 +143,7 @@ class ExamSession {
 
   Map<String, dynamic> toJson() => {
     'schema': 1,
+    'written': Map<String, String>.of(_written),
     'id': id,
     'paper': paper.toJson(),
     'startedAt': startedAt.toIso8601String(),
@@ -165,6 +184,13 @@ class ExamSession {
         throw const FormatException('Неверный сохранённый ответ');
       }
       session._answers[entry.key as String] = entry.value as int;
+    }
+    for (final entry in (json['written'] as Map? ?? {}).entries) {
+      session.write(
+        entry.key as String,
+        entry.value as String,
+        session.startedAt,
+      );
     }
     if (json['finishedAt'] != null) {
       final value = DateTime.parse(json['finishedAt'] as String).toUtc();

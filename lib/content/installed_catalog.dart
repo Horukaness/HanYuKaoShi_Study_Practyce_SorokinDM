@@ -375,6 +375,25 @@ class InstalledCatalog {
                 ),
               );
             }
+          } else if (section['code'] == 'writing' &&
+              (task.kind == 'sentence' || task.kind == 'text')) {
+            questions.add(
+              ExamQuestion(
+                id: task.id,
+                section: ExamSection.writing,
+                part: link['part_number'] as int,
+                instruction: task.kind == 'sentence'
+                    ? 'Введите предложение из данных слов.'
+                    : 'Введите пропущенный иероглиф по пиньиню.',
+                prompt: task.prompt,
+                options: [
+                  ExamOption(text: task.correctAnswer),
+                  const ExamOption(text: 'Другой ответ'),
+                ],
+                correctIndex: 0,
+                explanation: task.explanation,
+              ),
+            );
           } else if (task.kind == 'choice') {
             questions.add(
               ExamQuestion(
@@ -402,7 +421,7 @@ class InstalledCatalog {
           }
         }
       }
-      if (test['kind'] == 'mock' && (test['hsk_level_id'] as int) <= 2) {
+      if (test['kind'] == 'mock' && (test['hsk_level_id'] as int) <= 3) {
         final paper = ExamPaper(
           id: test['id'] as String,
           version: version.id,

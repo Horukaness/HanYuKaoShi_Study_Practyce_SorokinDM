@@ -199,6 +199,8 @@ class _ExamAttemptScreenState extends State<ExamAttemptScreen>
                     ExamQuestionView(
                       question: question,
                       selected: session.answerFor(question.id),
+                      written: session.writtenAnswer(question.id),
+                      onWritten: (text) => _controller.write(question.id, text),
                       enabled: !_controller.busy && remaining > Duration.zero,
                       onSelected: (index) =>
                           _controller.select(question.id, index),

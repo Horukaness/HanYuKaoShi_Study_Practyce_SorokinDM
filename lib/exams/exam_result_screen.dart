@@ -176,6 +176,7 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
                           ExamQuestionView(
                             question: question,
                             selected: session.answerFor(question.id),
+                            written: session.writtenAnswer(question.id),
                             enabled: false,
                           ),
                           Text(

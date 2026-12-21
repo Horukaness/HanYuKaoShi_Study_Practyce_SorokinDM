@@ -1,6 +1,7 @@
 import 'exams/exam_catalog_screen.dart';
 import 'exams/exam_statistics_repository.dart';
 import 'profile/learning_profile_repository.dart';
+import 'profile/home_progress_card.dart';
 
 import 'package:flutter/material.dart';
 
@@ -51,6 +52,12 @@ class MainMenu extends StatefulWidget {
 }
 
 class _MainMenuState extends State<MainMenu> {
+  void _popActiveTab(int tab, GlobalKey<NavigatorState> key, Object? result) {
+    if (_selectedTab == tab && key.currentState?.canPop() == true) {
+      key.currentState!.maybePop(result);
+    }
+  }
+
   final _homeNavigator = GlobalKey<NavigatorState>();
   final _lessonNavigator = GlobalKey<NavigatorState>();
   final _profileNavigator = GlobalKey<NavigatorState>();
@@ -65,12 +72,13 @@ class _MainMenuState extends State<MainMenu> {
           NavigatorPopHandler<Object?>(
             enabled: _selectedTab == 0,
             onPopWithResult: (result) =>
-                _homeNavigator.currentState!.pop(result),
+                _popActiveTab(0, _homeNavigator, result),
             child: Navigator(
               key: _homeNavigator,
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
                 settings: settings,
                 builder: (_) => _HomeScreen(
+                  profile: widget.profile,
                   wordRepository: widget.wordRepository,
                   resultRepository: widget.resultRepository,
                   diagnostics: widget.diagnostics,
@@ -83,7 +91,7 @@ class _MainMenuState extends State<MainMenu> {
           NavigatorPopHandler<Object?>(
             enabled: _selectedTab == 1,
             onPopWithResult: (result) =>
-                _lessonNavigator.currentState!.pop(result),
+                _popActiveTab(1, _lessonNavigator, result),
             child: Navigator(
               key: _lessonNavigator,
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
@@ -98,7 +106,7 @@ class _MainMenuState extends State<MainMenu> {
           NavigatorPopHandler<Object?>(
             enabled: _selectedTab == 2,
             onPopWithResult: (result) =>
-                _profileNavigator.currentState!.pop(result),
+                _popActiveTab(2, _profileNavigator, result),
             child: Navigator(
               key: _profileNavigator,
               onGenerateRoute: (settings) => MaterialPageRoute<void>(
@@ -141,7 +149,9 @@ class _MainMenuState extends State<MainMenu> {
 }
 
 class _HomeScreen extends StatelessWidget {
+  final LearningProfileRepository profile;
   const _HomeScreen({
+    required this.profile,
     required this.wordRepository,
     required this.resultRepository,
     required this.diagnostics,
@@ -167,6 +177,10 @@ class _HomeScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                HomeProgressCard(
+                  levels: profile.watchLevel(),
+                  exercises: resultRepository.watchCompletedExercises(),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.assignment_outlined),

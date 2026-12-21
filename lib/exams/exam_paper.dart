@@ -36,6 +36,15 @@ class ExamQuestion {
 
   final String id;
   final ExamSection section;
+  int gradeWriting(String value) {
+    final answer = value
+        .replaceAll(RegExp(r'\s+'), '')
+        .replaceFirst(RegExp(r'[。.!！]$'), '');
+    return answer == options[correctIndex].text
+        ? correctIndex
+        : (correctIndex == 0 ? 1 : 0);
+  }
+
   final int part;
   final String instruction;
   final String prompt;
@@ -123,6 +132,9 @@ class ExamPaper {
     (1, ExamSection.reading) => const [5, 5, 5, 5],
     (2, ExamSection.listening) => const [10, 10, 10, 5],
     (2, ExamSection.reading) => const [5, 5, 5, 10],
+    (3, ExamSection.listening) => const [10, 10, 10, 10],
+    (3, ExamSection.reading) => const [10, 10, 10],
+    (3, ExamSection.writing) => const [5, 5],
     _ => const [],
   };
 
@@ -222,6 +234,13 @@ class ExamPaper {
           q.correctIndex >= q.options.length ||
           q.explanation.isEmpty) {
         problems.add('Неверное описание задания ${q.id}.');
+      }
+      if (level == 3 &&
+          q.section == ExamSection.listening &&
+          q.part == 1 &&
+          q.image == null &&
+          !q.options.any((o) => o.image != null)) {
+        problems.add('Нет изображения для задания ${q.id}.');
       }
       if (level == 2) {
         final pictureChoice =

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../content/content_scope.dart';
 
 import 'exam_catalog.dart';
+import 'hsk3_exam.dart';
 import 'exam_paper.dart';
 import 'exam_question_view.dart';
 
@@ -22,11 +23,15 @@ class ExamCatalogScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        for (final paper
-            in (ContentScope.maybeOf(context)?.catalog?.papers.isNotEmpty ==
-                    true
-                ? ContentScope.maybeOf(context)!.catalog!.papers
-                : examPapers))
+        for (final paper in [
+          ...(ContentScope.maybeOf(context)?.catalog?.papers.isNotEmpty == true
+              ? ContentScope.maybeOf(context)!.catalog!.papers
+              : examPapers),
+          if (!(ContentScope.maybeOf(context)?.catalog?.papers
+                  .any((p) => p.level == 3 && !p.isSectionPractice) ??
+              false))
+            hsk3ExamPaper,
+        ])
           Card(
             child: ListTile(
               title: Text(paper.title),
@@ -235,7 +240,7 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
                 ],
               ),
             Text(
-              'Авторские учебные задания. Аудио озвучено синтезом речи; каждое задание прочитано дважды. '
+              'Авторские учебные задания. Для аудирования использованы записи с синтезированной речью. '
               'Общий тренировочный балл — до ${paper.expectedCounts.length * 100}. Результат не является официальной оценкой HSK.',
             ),
             const SizedBox(height: 16),

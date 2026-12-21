@@ -25,7 +25,7 @@ class Words extends Table {
 
   @override
   List<String> get customConstraints => [
-    'CHECK (hsk_level BETWEEN 1 AND 3)',
+    'CHECK (hsk_level BETWEEN 1 AND 4)',
     'CHECK (position >= 0)',
   ];
 }
@@ -266,7 +266,7 @@ class AppDatabase extends _$AppDatabase {
   final String profileKey;
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   Future<void> _prepareProgress() async {
     for (final statement in progressTables) {
@@ -317,6 +317,9 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
+      if (from < 17) {
+        await migrator.alterTable(TableMigration(words));
+      }
       if (from < 2) {
         await migrator.createTable(exerciseResults);
       } else if (from < 3) {

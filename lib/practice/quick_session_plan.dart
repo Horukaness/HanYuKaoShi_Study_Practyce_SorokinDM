@@ -83,7 +83,9 @@ class QuickSessionPlan {
     for (final card in overview.dueCards) {
       if (card.target.type == SrsItemType.character) {
         final matches = (characters ?? catalog?.characters ?? studyCharacters)
-            .where((item) => item.id == card.target.itemId);
+            .where(
+              (item) => item.id == card.target.itemId && item.hskLevel <= level,
+            );
         if (matches.length == 1) {
           reviews.add(
             SrsReviewItem.character(character: matches.single, card: card),
@@ -100,7 +102,9 @@ class QuickSessionPlan {
       reviews.add(SrsReviewItem(word: word, card: card));
       if (reviews.length == 3) break;
     }
-    final writing = catalog?.characters ?? studyCharacters;
+    final writing = (catalog?.characters ?? studyCharacters)
+        .where((item) => item.hskLevel <= level)
+        .toList();
     return QuickSessionPlan(
       lesson: catalog == null ? lessons[(day - 1) % lessons.length] : null,
       catalog: catalog,

@@ -1,3 +1,4 @@
+import '../content/learning_text.dart';
 import 'exam_question_view.dart';
 import 'exam_review_scope.dart';
 import 'exam_mistake_review_screen.dart';
@@ -192,7 +193,7 @@ class _ExamResultScreenState extends State<ExamResultScreen> {
                             ),
                           if (question.transcript != null)
                             Text(question.transcript!),
-                          Text(question.explanation),
+                          Text(learningText(question.explanation)),
                         ],
                       ),
                     ),

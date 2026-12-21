@@ -48,7 +48,6 @@ class PracticeScreen extends StatelessWidget {
                           title: 'Задания на слух',
                           tasks: listeningTasks,
                           repository: results,
-                          showAudioSources: true,
                         ),
                 ),
                 _item(

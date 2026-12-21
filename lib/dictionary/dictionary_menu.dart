@@ -64,7 +64,7 @@ class _DictionaryMenuState extends State<DictionaryMenu> {
           ),
         ),
         if (!showResults)
-          for (final level in [1, 2, 3])
+          for (final level in dictionaryLevels)
             _DictionaryMenuTile(
               label: 'HSK $level',
               onTap: () => _openLevel(level),

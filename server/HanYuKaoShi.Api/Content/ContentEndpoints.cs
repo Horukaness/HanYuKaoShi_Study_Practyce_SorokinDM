@@ -41,9 +41,7 @@ public static class ContentEndpoints
         group.MapGet("/{id:guid}/files/{fileId:guid}", async (Guid id, Guid fileId, ClaimsPrincipal principal,
             ContentRepository repository, ContentFileStore files, CancellationToken cancellationToken) =>
         {
-            var manifest = await repository.Manifest(id, Actor(principal), cancellationToken);
-            if (manifest is null) return UnavailableVersion();
-            var file = manifest.Files.SingleOrDefault(item => item.Id == fileId);
+            var file = await repository.File(id, fileId, Actor(principal), cancellationToken);
             if (file is null) return Results.Problem(statusCode: 404, title: "Учебный файл не найден.");
             var stream = await files.Open(file, cancellationToken);
             if (stream is null)

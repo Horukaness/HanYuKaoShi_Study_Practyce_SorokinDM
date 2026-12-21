@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../lessons/exercise_result.dart';
@@ -115,7 +117,7 @@ class _ReadingResultScreenState extends State<ReadingResultScreen> {
                             'Правильный ответ: ${question.answer.correctAnswer}',
                           ),
                           if (question.answer.explanation.isNotEmpty)
-                            Text(question.answer.explanation),
+                            Text(learningText(question.answer.explanation)),
                         ],
                       ),
                     ),

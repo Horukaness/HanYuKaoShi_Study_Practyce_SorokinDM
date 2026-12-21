@@ -1,0 +1,9 @@
+{
+  "vocabulary": "VOCABULARY_SOURCES.json",
+  "grammarReference": [
+    "https://www.chinesezerotohero.com/wp-content/uploads/2018/06/HSK-1-2-Standard-Course-Grammar-Chart.pdf",
+    "https://www.allsetlearning.com/books"
+  ],
+  "examStructure": "https://www.chinesetest.cn/userfiles/file/HSKTest.pdf",
+  "notes": "Объяснения, грамматические примеры и вопросы новых тренировок написаны для приложения. Разделение грамматических тем по уровням учебное; оно не является исчерпывающим официальным перечнем грамматики. Лексические уроки охватывают все 1200 слов каталога HSK 2.0. В HSK 3–4 отсутствует письменная часть; задания адаптированы к выбору ответа."
+}

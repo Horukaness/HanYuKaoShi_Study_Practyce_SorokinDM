@@ -1,3 +1,4 @@
+import 'bkrs_link.dart';
 import '../srs/srs_target.dart';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'word.dart';
 import '../srs/add_to_review_button.dart';
 import '../srs/srs_scope.dart';
 import '../practice/audio_prompt.dart';
+import '../characters/character_trainer_screen.dart';
 
 class DictionaryScreen extends StatefulWidget {
   const DictionaryScreen({
@@ -111,14 +113,41 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
             ),
           ),
         ),
+        BkrsLink(word: word.hanzi),
         const SizedBox(height: 16),
         if (word.audioPath case final audio?)
-          AudioPrompt(asset: audio, onHeard: () {}),
+          AudioPrompt(
+            key: ValueKey(audio),
+            asset: audio,
+            playLabel: 'Произношение слова',
+            onHeard: () {},
+          ),
         AddToReviewButton(
           target: SrsTarget.word(word.id),
           repository: SrsScope.of(context),
         ),
         if (word.examples.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('Написание иероглифов', style: theme.textTheme.titleMedium),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final rune
+                  in word.hanzi.runes
+                      .where((rune) => rune >= 0x4e00 && rune <= 0x9fff)
+                      .toSet())
+                ActionChip(
+                  label: Text(String.fromCharCode(rune)),
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => CharacterTrainerScreen(
+                        initialCharacterId: rune.toRadixString(16),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 24),
           Text('Примеры предложений', style: theme.textTheme.titleMedium),
           for (final example in word.examples)

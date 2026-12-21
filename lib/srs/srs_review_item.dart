@@ -17,8 +17,9 @@ class SrsReviewItem {
   String get hanzi => word?.hanzi ?? character!.hanzi;
   String get pinyin => word?.pinyin ?? character!.pinyin;
   String get translation => word?.translation ?? character!.translation;
-  int? get level => word?.hskLevel;
-  List<ExampleSentence> get examples => word?.examples ?? const [];
+  int? get level => word?.hskLevel ?? character?.hskLevel;
+  List<ExampleSentence> get examples =>
+      word?.examples ?? character?.examples ?? const [];
 
   static SrsReviewItem resolve(
     SrsCard card,

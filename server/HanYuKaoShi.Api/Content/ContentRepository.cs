@@ -13,7 +13,8 @@ public sealed class ContentRepository(ApiDbContext database)
             coalesce((SELECT sum((m->>'byte_size')::bigint)
                 FROM jsonb_array_elements(v.frozen_payload->'media') m), 0)::bigint AS "MediaBytes",
             v.manifest_sha256 AS "Sha256",
-            jsonb_array_length(v.frozen_payload->'words') AS "WordCount",
+            (SELECT count(*)::integer FROM jsonb_array_elements(v.frozen_payload->'words') word
+                WHERE NOT coalesce((word->>'is_supplemental')::boolean,false)) AS "WordCount",
             jsonb_array_length(v.frozen_payload->'characters') AS "CharacterCount",
             jsonb_array_length(v.frozen_payload->'lessons') AS "LessonCount",
             jsonb_array_length(v.frozen_payload->'tasks') AS "TaskCount",
@@ -74,6 +75,23 @@ public sealed class ContentRepository(ApiDbContext database)
         }
         await transaction.CommitAsync(cancellationToken);
         return new ContentManifest(row.ToVersion(), files, identities);
+    }
+
+    public async Task<ContentFile?> File(Guid versionId, Guid fileId, Guid? actor,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.BeginApiTransaction(actor, cancellationToken);
+        var file = await database.Database.SqlQuery<ContentFile>($"""
+            SELECT m.id AS "Id", m.relative_path AS "Path", m.kind AS "Kind",
+                m.mime_type AS "MimeType", m.byte_size AS "Bytes", m.sha256 AS "Sha256",
+                m.source_url AS "SourceUrl", m.license AS "License", m.attribution AS "Attribution"
+            FROM hanyu.content_version v CROSS JOIN LATERAL jsonb_to_recordset(v.frozen_payload->'media')
+                AS m(id uuid,relative_path text,kind text,mime_type text,byte_size bigint,
+                    sha256 text,source_url text,license text,attribution text)
+            WHERE v.id={versionId} AND v.status IN ('published','archived') AND m.id={fileId}
+            """).SingleOrDefaultAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return file;
     }
 
     public async Task<ContentPackageRow?> Package(Guid versionId, Guid? actor, CancellationToken cancellationToken)

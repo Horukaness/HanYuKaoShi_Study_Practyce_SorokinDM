@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import 'exercise_result.dart';
@@ -9,11 +11,13 @@ class ExerciseResultPanel extends StatefulWidget {
     required this.result,
     required this.repository,
     required this.onRepeat,
+    this.onSaved,
   });
 
   final ExerciseResult result;
   final ExerciseResultRepository repository;
   final VoidCallback onRepeat;
+  final ValueChanged<ExerciseResult>? onSaved;
 
   @override
   State<ExerciseResultPanel> createState() => _ExerciseResultPanelState();
@@ -37,7 +41,10 @@ class _ExerciseResultPanelState extends State<ExerciseResultPanel> {
     });
     try {
       await widget.repository.save(widget.result);
-      if (mounted) setState(() => _saved = true);
+      if (mounted) {
+        setState(() => _saved = true);
+        widget.onSaved?.call(widget.result);
+      }
     } catch (_) {
       if (mounted) setState(() => _saveFailed = true);
     } finally {
@@ -76,7 +83,8 @@ class _ExerciseResultPanelState extends State<ExerciseResultPanel> {
                     Text(answer.question),
                     Text('Ваш ответ: ${answer.selectedAnswer}'),
                     Text('Правильный ответ: ${answer.correctAnswer}'),
-                    if (answer.explanation.isNotEmpty) Text(answer.explanation),
+                    if (answer.explanation.isNotEmpty)
+                      Text(learningText(answer.explanation)),
                   ],
                 ],
               ),

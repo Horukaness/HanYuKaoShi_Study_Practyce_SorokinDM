@@ -28,7 +28,7 @@ class ExamCatalogScreen extends StatelessWidget {
               ? ContentScope.maybeOf(context)!.catalog!.papers
               : examPapers),
           if (!(ContentScope.maybeOf(context)?.catalog?.papers
-                  .any((p) => p.level == 3 && !p.isSectionPractice) ??
+                  .any((p) => p.level == 3 && p.mode == ExamMode.full) ??
               false))
             hsk3ExamPaper,
         ])
@@ -190,6 +190,14 @@ class _ExamDetailsScreenState extends State<ExamDetailsScreen> {
                   : '${paper.requiredTotal} заданий · ${paper.duration.inMinutes} минут\nПодготовлено: ${paper.questions.length} из ${paper.requiredTotal}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (paper.isListeningReading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'Тренировка аудирования и чтения без письменной части. '
+                  'Задания адаптированы к выбору ответа; это не полный официальный вариант HSK.',
+                ),
+              ),
             if (paper.level == 2 && !paper.isSectionPractice) ...[
               const Text(
                 'Тренировки разделов доступны на подготовленных заданиях. Полный экзамен запускается после наполнения всех частей.',

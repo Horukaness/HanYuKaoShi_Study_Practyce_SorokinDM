@@ -1,3 +1,4 @@
+import '../content/learning_text.dart';
 import '../exams/exam_result_screen.dart';
 
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class ExerciseResultScreen extends StatelessWidget {
                           Text('Ваш ответ: ${answer.selectedAnswer}'),
                           Text('Правильный ответ: ${answer.correctAnswer}'),
                           if (answer.explanation.isNotEmpty)
-                            Text(answer.explanation),
+                            Text(learningText(answer.explanation)),
                         ],
                       ),
                     ),

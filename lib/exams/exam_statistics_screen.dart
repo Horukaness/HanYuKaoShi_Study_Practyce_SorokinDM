@@ -29,7 +29,7 @@ class _ExamStatisticsScreenState extends State<ExamStatisticsScreen> {
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final level in [1, 2, 3])
+                  for (final level in [1, 2, 3, 4])
                     ChoiceChip(
                       label: Text('HSK $level'),
                       selected: _level == level,

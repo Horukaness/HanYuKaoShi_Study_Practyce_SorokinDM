@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import 'exercise_result.dart';
@@ -127,7 +129,7 @@ class _FillBlankExerciseScreenState extends State<FillBlankExerciseScreen> {
                               style: textTheme.bodyLarge,
                             ),
                             const SizedBox(height: 8),
-                            Text(exercise.explanation),
+                            Text(learningText(exercise.explanation)),
                             const SizedBox(height: 8),
                             Text(
                               'Правильных ответов: ${result.correctAnswers} из 1',

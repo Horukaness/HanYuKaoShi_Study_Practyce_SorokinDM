@@ -1,3 +1,7 @@
+import 'course_route_screen.dart';
+import 'lesson_review_screen.dart';
+import '../dictionary/dictionary_search.dart';
+
 import 'package:flutter/material.dart';
 
 import '../dictionary/word_repository.dart';
@@ -26,6 +30,8 @@ class CatalogLessonsScreen extends StatefulWidget {
 
 class _CatalogLessonsScreenState extends State<CatalogLessonsScreen> {
   late int _level = widget.initialLevel;
+  String _query = '';
+  String _kind = 'all';
   late Stream<List<CompletedExercise>> _completed = widget.results
       .watchCompletedExercises();
   @override
@@ -40,6 +46,14 @@ class _CatalogLessonsScreenState extends State<CatalogLessonsScreen> {
   Widget build(BuildContext context) {
     final lessons = widget.catalog.lessons
         .where((lesson) => lesson.level == _level)
+        .where(
+          (lesson) => _kind == 'all' || lesson.stableKey.startsWith('$_kind-'),
+        )
+        .where(
+          (lesson) =>
+              normalizePinyin('${lesson.title} ${lesson.theory}')
+                  .contains(normalizePinyin(_query.trim())),
+        )
         .toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Уроки HSK 2.0')),
@@ -75,7 +89,7 @@ class _CatalogLessonsScreenState extends State<CatalogLessonsScreen> {
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final level in [1, 2, 3])
+                  for (final level in [1, 2, 3, 4])
                     ChoiceChip(
                       label: Text('HSK $level'),
                       selected: _level == level,
@@ -83,6 +97,51 @@ class _CatalogLessonsScreenState extends State<CatalogLessonsScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 16),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Найти слово или тему урока',
+                  prefixIcon: Icon(Icons.search),
+                ),
+                onChanged: (value) => setState(() => _query = value),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final item in const {
+                    'all': 'Все',
+                    'vocabulary': 'Лексика',
+                    'grammar': 'Грамматика',
+                    'review': 'Итоговые',
+                  }.entries)
+                    ChoiceChip(
+                      label: Text(item.value),
+                      selected: _kind == item.key,
+                      onSelected: (_) => setState(() => _kind = item.key),
+                    ),
+                ],
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.route_outlined),
+                  title: Text('Учебный маршрут HSK $_level'),
+                  subtitle: const Text(
+                    'Уроки по порядку, повторение и итоговые занятия',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => CourseRouteScreen(
+                        catalog: widget.catalog,
+                        level: _level,
+                        words: widget.words,
+                        results: widget.results,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Text('Найдено уроков: ${lessons.length}'),
               const SizedBox(height: 16),
               if (lessons.isEmpty)
                 const Text('В установленном пакете нет уроков этого уровня.'),
@@ -131,12 +190,18 @@ class _CatalogLessonsScreenState extends State<CatalogLessonsScreen> {
         ),
         onTap: () => Navigator.of(context).push<void>(
           MaterialPageRoute(
-            builder: (_) => CatalogLessonScreen(
-              catalog: widget.catalog,
-              lesson: lesson,
-              words: widget.words,
-              results: widget.results,
-            ),
+            builder: (_) => lesson.isReview
+                ? LessonReviewScreen(
+                    catalog: widget.catalog,
+                    lesson: lesson,
+                    results: widget.results,
+                  )
+                : CatalogLessonScreen(
+                    catalog: widget.catalog,
+                    lesson: lesson,
+                    words: widget.words,
+                    results: widget.results,
+                  ),
           ),
         ),
       ),

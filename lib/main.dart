@@ -16,7 +16,6 @@ import 'progress/automatic_sync.dart';
 
 import 'content/installed_content_repository.dart';
 import 'content/content_scope.dart';
-import 'characters/study_character.dart';
 import 'lessons/local_exercise_result_repository.dart';
 import 'main_menu.dart';
 import 'storage/app_database.dart';
@@ -122,7 +121,7 @@ class _StudyAppState extends State<_StudyApp> with WidgetsBindingObserver {
   late final _resultRepository = LocalExerciseResultRepository(_database);
   late final _srsRepository = LocalSrsRepository(
     _database,
-    characters: () => _content.catalog?.characters ?? studyCharacters,
+    characters: () => _content.reviewCharacters(),
   );
   late final _activityRepository = LocalStudyActivityRepository(_database);
   late final _diagnosticRepository = LocalDiagnosticRepository(_database);

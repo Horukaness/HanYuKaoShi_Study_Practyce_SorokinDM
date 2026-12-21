@@ -33,7 +33,7 @@ class DictionaryFilterPanel extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final level in [null, 1, 2, 3])
+                for (final level in [null, ...dictionaryLevels])
                   ChoiceChip(
                     label: Text(level == null ? 'Все уровни' : 'HSK $level'),
                     selected: filter.hskLevel == level,

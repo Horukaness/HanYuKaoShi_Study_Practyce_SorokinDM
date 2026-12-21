@@ -30,6 +30,9 @@ class ProgressRestore {
 
   Future<InstalledCatalog> _catalog(String version) async {
     final server = account.session!.server;
+    await content.initialize();
+    final existing = content.version(version);
+    if (existing != null && existing.download.server == server) return existing;
     Future<QueryRow?> stored() => database
         .customSelect(
           'SELECT * FROM content_packages WHERE server=? AND version_id=?',

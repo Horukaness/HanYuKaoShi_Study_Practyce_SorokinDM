@@ -153,34 +153,6 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
     }
   }
 
-  Future<void> _showSources() async {
-    try {
-      final text = await rootBundle.loadString(
-        'assets/audio/DIAGNOSTIC_SOURCES.txt',
-      );
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Источники материалов'),
-          content: SingleChildScrollView(child: SelectableText(text)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Закрыть'),
-            ),
-          ],
-        ),
-      );
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Не удалось загрузить источники')),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Входная диагностика')),
@@ -265,10 +237,6 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
                   semanticsLabel: 'Подготовка диагностики',
                 ),
               if (_error != null) Text(_error!),
-              TextButton(
-                onPressed: _showSources,
-                child: const Text('Источники материалов'),
-              ),
               const SizedBox(height: 24),
               Text(
                 'История диагностики',

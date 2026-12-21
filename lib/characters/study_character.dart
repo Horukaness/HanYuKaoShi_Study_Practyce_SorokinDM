@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import '../dictionary/word.dart';
+
 class StudyCharacter {
   const StudyCharacter({
     required this.id,
@@ -8,6 +10,8 @@ class StudyCharacter {
     required this.translation,
     this.strokesPath,
     this.audioPath,
+    this.hskLevel = 1,
+    this.examples = const [],
   });
 
   final String id;
@@ -16,6 +20,8 @@ class StudyCharacter {
   final String translation;
   final String? strokesPath;
   final String? audioPath;
+  final int hskLevel;
+  final List<ExampleSentence> examples;
 }
 
 const studyCharacters = [

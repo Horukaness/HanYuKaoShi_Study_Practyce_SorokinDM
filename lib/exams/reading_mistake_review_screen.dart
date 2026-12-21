@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../lessons/exercise_result.dart';
@@ -226,7 +228,7 @@ class _ReadingMistakeReviewScreenState
                       ),
                       Text('Правильный ответ: ${current.answer.correctAnswer}'),
                       if (current.answer.explanation.isNotEmpty)
-                        Text(current.answer.explanation),
+                        Text(learningText(current.answer.explanation)),
                       FilledButton(
                         onPressed: () => _next(remaining, current),
                         child: Text(

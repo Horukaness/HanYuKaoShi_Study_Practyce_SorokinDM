@@ -75,7 +75,7 @@ public sealed class ContentAdminRepository(ApiDbContext database, ContentFileSto
     }
     public async Task<Guid> SaveWord(Guid user, Guid version, WordEdit edit, CancellationToken cancellationToken)
     {
-        if (edit.Level is < 1 or > 3 || string.IsNullOrWhiteSpace(edit.Hanzi) || string.IsNullOrWhiteSpace(edit.Pinyin) ||
+        if (edit.Level is < 1 or > 4 || string.IsNullOrWhiteSpace(edit.Hanzi) || string.IsNullOrWhiteSpace(edit.Pinyin) ||
             string.IsNullOrWhiteSpace(edit.Translation) || edit.Hanzi.Length > 100 || edit.Pinyin.Length > 300 || edit.Translation.Length > 1000) throw new ArgumentException("Invalid word");
         await using var transaction = await database.BeginApiTransaction(user, cancellationToken, true);
         await Draft(version, cancellationToken);

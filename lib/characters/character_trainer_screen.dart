@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'character_painter.dart';
 import 'character_repository.dart';
@@ -12,6 +11,7 @@ import '../srs/srs_scope.dart';
 import '../srs/srs_target.dart';
 import '../storage/study_storage_scope.dart';
 import '../content/content_scope.dart';
+import 'character_picker.dart';
 
 class CharacterTrainerScreen extends StatefulWidget {
   const CharacterTrainerScreen({
@@ -79,47 +79,7 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
   Widget build(BuildContext context) {
     final character = _characters[_selected];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Иероглифы'),
-        actions: [
-          IconButton(
-            tooltip: 'Источники данных',
-            icon: const Icon(Icons.info_outline),
-            onPressed: () async {
-              try {
-                final license = await rootBundle.loadString(
-                  'assets/characters/ARPHICPL.TXT',
-                );
-                if (!context.mounted) return;
-                await showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Источники и лицензия'),
-                    content: SingleChildScrollView(
-                      child: SelectableText(
-                        'Hanzi Writer Data / Make Me a Hanzi\nhttps://github.com/chanind/hanzi-writer-data\n\n$license',
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Закрыть'),
-                      ),
-                    ],
-                  ),
-                );
-              } catch (_) {
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Не удалось загрузить лицензию'),
-                  ),
-                );
-              }
-            },
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Иероглифы')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -127,19 +87,31 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (var index = 0; index < _characters.length; index++)
-                      ChoiceChip(
-                        label: Text(_characters[index].hanzi),
-                        selected: index == _selected,
-                        onSelected: (_) => setState(() {
-                          _selected = index;
-                          _strokes = _load(_characters[index]);
-                        }),
+                ListTile(
+                  leading: const Icon(Icons.search),
+                  title: const Text('Выбрать иероглиф'),
+                  subtitle: Text('В каталоге: ${_characters.length}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    final selected = await showModalBottomSheet<StudyCharacter>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => FractionallySizedBox(
+                        heightFactor: .9,
+                        child: CharacterPicker(
+                          characters: _characters,
+                          selected: character.id,
+                        ),
                       ),
-                  ],
+                    );
+                    if (!mounted || selected == null) return;
+                    setState(() {
+                      _selected = _characters.indexWhere(
+                        (item) => item.id == selected.id,
+                      );
+                      _strokes = _load(selected);
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -185,10 +157,21 @@ class _CharacterTrainerScreenState extends State<CharacterTrainerScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Данные черт: Hanzi Writer Data / Make Me a Hanzi. © Arphic Technology. ARPHIC Public License.',
-                  style: TextStyle(fontSize: 12),
-                ),
+                for (final example in character.examples)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          example.hanzi,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(example.pinyin),
+                        Text(example.translation),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

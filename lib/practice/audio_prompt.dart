@@ -39,8 +39,10 @@ class AudioPrompt extends StatefulWidget {
     required this.asset,
     required this.onHeard,
     this.audioFactory,
+    this.playLabel = 'Прослушать запись',
   });
 
+  final String playLabel;
   final String asset;
   final VoidCallback onHeard;
   final StudyAudio Function()? audioFactory;
@@ -153,7 +155,7 @@ class _AudioPromptState extends State<AudioPrompt> with WidgetsBindingObserver {
               ? 'Остановить запись'
               : _failed
               ? 'Повторить воспроизведение'
-              : 'Прослушать запись',
+              : widget.playLabel,
         ),
       ),
       if (_loading)

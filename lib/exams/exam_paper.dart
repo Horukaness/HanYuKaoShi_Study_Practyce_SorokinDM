@@ -7,7 +7,7 @@ enum ExamSection {
   final String label;
 }
 
-enum ExamMode { full, sectionPractice }
+enum ExamMode { full, sectionPractice, listeningReading }
 
 class ExamOption {
   const ExamOption({required this.text, this.image});
@@ -109,17 +109,32 @@ class ExamPaper {
   final ExamSection? practiceSection;
   final String? sourceTestId;
   bool get isSectionPractice => mode == ExamMode.sectionPractice;
+  bool get isListeningReading => mode == ExamMode.listeningReading;
 
-  Map<ExamSection, int> get requiredCounts => switch (level) {
-    1 => {ExamSection.listening: 20, ExamSection.reading: 20},
-    2 => {ExamSection.listening: 35, ExamSection.reading: 25},
-    3 => {
-      ExamSection.listening: 40,
-      ExamSection.reading: 30,
-      ExamSection.writing: 10,
-    },
-    _ => {},
-  };
+  Map<ExamSection, int> get requiredCounts {
+    if (isListeningReading) {
+      return switch (level) {
+        3 => {ExamSection.listening: 40, ExamSection.reading: 30},
+        4 => {ExamSection.listening: 45, ExamSection.reading: 40},
+        _ => {},
+      };
+    }
+    return switch (level) {
+      1 => {ExamSection.listening: 20, ExamSection.reading: 20},
+      2 => {ExamSection.listening: 35, ExamSection.reading: 25},
+      3 => {
+        ExamSection.listening: 40,
+        ExamSection.reading: 30,
+        ExamSection.writing: 10,
+      },
+      4 => {
+        ExamSection.listening: 45,
+        ExamSection.reading: 40,
+        ExamSection.writing: 15,
+      },
+      _ => {},
+    };
+  }
 
   Map<ExamSection, int> get expectedCounts {
     if (!isSectionPractice) return requiredCounts;
@@ -135,6 +150,8 @@ class ExamPaper {
     (3, ExamSection.listening) => const [10, 10, 10, 10],
     (3, ExamSection.reading) => const [10, 10, 10],
     (3, ExamSection.writing) => const [5, 5],
+    (4, ExamSection.listening) => const [10, 15, 20],
+    (4, ExamSection.reading) => const [10, 10, 20],
     _ => const [],
   };
 
@@ -191,7 +208,9 @@ class ExamPaper {
         ? (level == 2
               ? (practiceSection == ExamSection.listening ? 25 : 22)
               : (practiceSection == ExamSection.listening ? 15 : 17))
-        : {1: 35, 2: 50, 3: 85}[level];
+        : isListeningReading
+        ? {3: 70, 4: 75}[level]
+        : {1: 35, 2: 50, 3: 85, 4: 100}[level];
     if (duration != Duration(minutes: minutes ?? 0)) {
       problems.add('Неверная продолжительность экзамена.');
     }
@@ -236,6 +255,7 @@ class ExamPaper {
         problems.add('Неверное описание задания ${q.id}.');
       }
       if (level == 3 &&
+          !isListeningReading &&
           q.section == ExamSection.listening &&
           q.part == 1 &&
           q.image == null &&

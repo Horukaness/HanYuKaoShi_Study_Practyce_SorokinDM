@@ -301,7 +301,7 @@ class _ContentWordsScreenState extends State<ContentWordsScreen> {
                 DropdownButton<int>(
                   value: level,
                   items: [
-                    for (final n in [1, 2, 3])
+                    for (final n in [1, 2, 3, 4])
                       DropdownMenuItem(value: n, child: Text('HSK $n')),
                   ],
                   onChanged: (n) => setDialogState(() => level = n!),

@@ -5,7 +5,10 @@ import 'attempt_kind.dart';
 
 abstract interface class ExerciseResultRepository {
   Future<void> save(ExerciseResult result);
-  Stream<List<ExerciseResult>> watchForLesson(String lessonId);
+  Stream<List<ExerciseResult>> watchForLesson(
+    String lessonId, {
+    int? limit = 5,
+  });
   Stream<List<ExerciseResult>> watchHistory({
     int? limit = 30,
     AttemptKind? kind,

@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../practice/audio_prompt.dart';
@@ -191,7 +193,7 @@ class _ExamMistakeReviewScreenState extends State<ExamMistakeReviewScreen> {
                           label: 'Правильный вариант',
                         ),
                       if (current.transcript != null) Text(current.transcript!),
-                      Text(current.explanation),
+                      Text(learningText(current.explanation)),
                       FilledButton(
                         onPressed: () => _next(remaining, current),
                         child: Text(

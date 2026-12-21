@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../lessons/exercise_result.dart';
@@ -147,7 +149,7 @@ class _MistakeReviewScreenState extends State<MistakeReviewScreen> {
                     ),
                     Text('Ваш ответ: ${_result!.selectedAnswer}'),
                     Text('Правильный ответ: ${entry.answer.correctAnswer}'),
-                    Text(entry.answer.explanation),
+                    Text(learningText(entry.answer.explanation)),
                     if (_saving)
                       const LinearProgressIndicator(
                         semanticsLabel: 'Сохранение исправления',

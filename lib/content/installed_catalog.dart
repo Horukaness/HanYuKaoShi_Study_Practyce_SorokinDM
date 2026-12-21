@@ -13,6 +13,10 @@ List<ContentRow> contentRows(ContentRow json, String key) =>
 
 String localContentId(String kind, String stableKey, String remoteId) {
   if (kind == 'word') {
+    if (RegExp(r'^(hsk20-[a-f0-9]{16}|hsk2-word-[0-9]{4})$')
+        .hasMatch(stableKey)) {
+      return stableKey;
+    }
     return const {
           'word-xiexie': 'hsk2-word-0001',
           'word-danshi': 'hsk2-word-0002',
@@ -29,7 +33,13 @@ String localContentId(String kind, String stableKey, String remoteId) {
   }
   if (kind == 'character' && stableKey.startsWith('character-')) {
     final id = stableKey.substring(10);
-    if (studyCharacters.any((character) => character.id == id)) return id;
+    final value = int.tryParse(id, radix: 16);
+    if (RegExp(r'^[a-f0-9]{4,6}$').hasMatch(id) &&
+        value != null &&
+        value >= 0x4e00 &&
+        value <= 0x9fff) {
+      return id;
+    }
   }
   return remoteId;
 }
@@ -98,6 +108,7 @@ class CatalogLesson {
   final List<String> wordIds;
   final List<CatalogTask> tasks;
   final String stableKey;
+  bool get isReview => stableKey.startsWith('review-');
   bool get isDialogue => stableKey.startsWith('dialogue-');
   bool get isThematic => stableKey.startsWith('thematic-');
 }
@@ -151,15 +162,14 @@ class InstalledCatalog {
       for (final row in contentRows(json, 'studyItems'))
         row['id']: row['stable_key'] as String,
     };
-    const wordIds = {
-      'word-xiexie': 'hsk2-word-0001',
-      'word-danshi': 'hsk2-word-0002',
-      'word-zhongyu': 'hsk2-word-0003',
-    };
     final localWords = <String, String>{};
     words = contentRows(json, 'words').map((row) {
       final remoteId = row['id'] as String;
-      final localId = wordIds[stable[row['item_id']]] ?? remoteId;
+      final localId = localContentId(
+        'word',
+        stable[row['item_id']] ?? '',
+        remoteId,
+      );
       localWords[remoteId] = localId;
       final examples =
           contentRows(
@@ -184,7 +194,7 @@ class InstalledCatalog {
           })
           .toSet();
       final level = row['hsk_level_id'] as int;
-      if (level < 1 || level > 3) {
+      if (!dictionaryLevels.contains(level)) {
         throw const FormatException(
           'Уровень пакета не поддерживается приложением',
         );
@@ -197,12 +207,14 @@ class InstalledCatalog {
         hskLevel: level,
         categories: categories,
         audioPath: mediaPath(row['audio_asset_id']),
+        isSupplemental: row['is_supplemental'] as bool? ?? false,
         examples: examples
             .map(
               (example) => ExampleSentence(
                 hanzi: example['hanzi'] as String,
                 pinyin: example['pinyin'] as String,
                 translation: example['translation'] as String,
+                attribution: example['attribution'] as String? ?? '',
               ),
             )
             .toList(),
@@ -211,14 +223,30 @@ class InstalledCatalog {
     characters = contentRows(json, 'characters')
         .where((row) => row['strokes_asset_id'] != null)
         .map((row) {
-          final key = stable[row['item_id']];
-          final legacyId = key?.startsWith('character-') == true
-              ? key!.substring(10)
-              : '';
-          final localId =
-              studyCharacters.any((character) => character.id == legacyId)
-              ? legacyId
-              : row['id'] as String;
+          final localId = localContentId(
+            'character',
+            stable[row['item_id']] ?? '',
+            row['id'] as String,
+          );
+          final linkedWords = contentRows(json, 'wordCharacters')
+              .where((link) => link['character_id'] == row['id'])
+              .map((link) => localWords[link['word_id']])
+              .whereType<String>()
+              .toSet();
+          final examples = <ExampleSentence>[];
+          final seen = <String>{};
+          for (final word in words.where(
+            (word) => linkedWords.contains(word.id),
+          )) {
+            for (final example in word.examples) {
+              if (example.hanzi.contains(row['hanzi'] as String) &&
+                  seen.add(example.hanzi)) {
+                examples.add(example);
+              }
+              if (examples.length == 2) break;
+            }
+            if (examples.length == 2) break;
+          }
           return StudyCharacter(
             id: localId,
             hanzi: row['hanzi'] as String,
@@ -226,6 +254,8 @@ class InstalledCatalog {
             translation: row['translation'] as String,
             strokesPath: mediaPath(row['strokes_asset_id']),
             audioPath: mediaPath(row['audio_asset_id']),
+            hskLevel: row['hsk_level_id'] as int,
+            examples: examples,
           );
         })
         .toList();
@@ -421,11 +451,14 @@ class InstalledCatalog {
           }
         }
       }
-      if (test['kind'] == 'mock' && (test['hsk_level_id'] as int) <= 3) {
+      if (test['kind'] == 'mock') {
         final paper = ExamPaper(
           id: test['id'] as String,
           version: version.id,
           title: test['title'] as String,
+          mode: test['scope'] == 'listening_reading'
+              ? ExamMode.listeningReading
+              : ExamMode.full,
           level: test['hsk_level_id'] as int,
           duration: Duration(seconds: test['duration_seconds'] as int),
           questions: questions,

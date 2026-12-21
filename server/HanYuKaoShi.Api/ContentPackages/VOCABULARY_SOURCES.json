@@ -1,0 +1,40 @@
+{
+  "system": "HSK 2.0",
+  "words": {
+    "url": "https://www.chinesetest.cn/userfiles/file/HSK/HSK-2015.xlsx",
+    "counts": [
+      150,
+      150,
+      300,
+      600
+    ]
+  },
+  "transcriptions": {
+    "url": "https://github.com/drkameleon/complete-hsk-vocabulary",
+    "license": "MIT",
+    "reviewReference": "https://snmandarin.org/wp-content/uploads/2024/10/HSK4-Exam-Syllabus.pdf"
+  },
+  "russianReferences": [
+    "https://github.com/LiudmilaLV/json_hsk",
+    "https://freedict.org/downloads/"
+  ],
+  "examples": {
+    "url": "https://tatoeba.org",
+    "license": "CC BY 2.0 FR",
+    "attribution": "Authors, translators and sentence IDs are included with each corpus example. Other examples were prepared for HanYuKaoShi.",
+    "converted": "Traditional Chinese converted to simplified; pinyin added."
+  },
+  "strokes": {
+    "url": "https://github.com/chanind/hanzi-writer-data",
+    "origin": "https://github.com/skishore/makemeahanzi",
+    "license": "Arphic Public License",
+    "copyright": "Arphic Technology Co., Ltd."
+  },
+  "russianMeaningReview": {
+    "dictionary": "大БКРС",
+    "edition": "261212",
+    "download": "https://bkrs.info/downloads/daily/dabkrs_261212.gz",
+    "downloadPage": "https://bkrs.info/p47",
+    "notes": "Учебные значения уточнены по статьям БКРС. Для составных конструкций использованы статьи их компонентов. Прежние источники сохранены для происхождения исходных данных."
+  }
+}

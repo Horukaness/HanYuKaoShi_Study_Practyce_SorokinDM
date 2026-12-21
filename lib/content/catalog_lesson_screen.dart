@@ -1,3 +1,6 @@
+import 'course_route.dart';
+import 'lesson_review_screen.dart';
+
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -25,7 +28,9 @@ class CatalogLessonScreen extends StatelessWidget {
     required this.lesson,
     required this.words,
     required this.results,
+    this.route,
   });
+  final CourseRoute? route;
   final InstalledCatalog catalog;
   final CatalogLesson lesson;
   final WordRepository words;
@@ -66,10 +71,48 @@ class CatalogLessonScreen extends StatelessWidget {
                 LinearProgressIndicator(value: progress.fraction),
                 const SizedBox(height: 16),
               ],
+              if (route != null && snapshot.hasData) ...[
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.replay),
+                  label: const Text('Повторить задания урока'),
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => LessonReviewScreen(
+                        catalog: catalog,
+                        lesson: lesson,
+                        results: results,
+                      ),
+                    ),
+                  ),
+                ),
+                if (progress.isComplete)
+                  if (route!.next(snapshot.data!) case final next?)
+                    FilledButton(
+                      onPressed: () =>
+                          Navigator.of(context).pushReplacement<void, void>(
+                            MaterialPageRoute(
+                              builder: (_) => next.isReview
+                                  ? LessonReviewScreen(
+                                      catalog: catalog,
+                                      lesson: next,
+                                      results: results,
+                                    )
+                                  : CatalogLessonScreen(
+                                      catalog: catalog,
+                                      lesson: next,
+                                      words: words,
+                                      results: results,
+                                      route: route,
+                                    ),
+                            ),
+                          ),
+                      child: Text('Далее: ${next.title}'),
+                    ),
+              ],
               if (lesson.wordIds.isNotEmpty)
                 OutlinedButton(
                   onPressed: () async {
-                    final entries = (await words.getWords())
+                    final entries = catalog.words
                         .where((word) => lesson.wordIds.contains(word.id))
                         .toList();
                     if (!context.mounted) return;
@@ -122,12 +165,14 @@ class CatalogTaskScreen extends StatefulWidget {
     required this.task,
     required this.results,
     this.sourceResultId,
+    this.onSaved,
   });
   final InstalledCatalog catalog;
   final CatalogLesson lesson;
   final CatalogTask task;
   final ExerciseResultRepository results;
   final String? sourceResultId;
+  final ValueChanged<ExerciseResult>? onSaved;
   @override
   State<CatalogTaskScreen> createState() => _CatalogTaskScreenState();
 }
@@ -332,6 +377,7 @@ class _CatalogTaskScreenState extends State<CatalogTaskScreen> {
               ] else
                 ExerciseResultPanel(
                   result: _result!,
+                  onSaved: widget.onSaved,
                   repository: widget.results,
                   onRepeat: () => setState(() {
                     _result = null;

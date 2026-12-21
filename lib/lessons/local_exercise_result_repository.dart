@@ -43,14 +43,18 @@ class LocalExerciseResultRepository implements ExerciseResultRepository {
   }
 
   @override
-  Stream<List<ExerciseResult>> watchForLesson(String lessonId) {
+  Stream<List<ExerciseResult>> watchForLesson(
+    String lessonId, {
+    int? limit = 5,
+  }) {
+    if (limit != null && limit < 1) throw ArgumentError.value(limit, 'limit');
     final query = _database.select(_database.exerciseResults)
       ..where((result) => result.lessonId.equals(lessonId))
       ..orderBy([
         (result) => OrderingTerm.desc(result.completedAt),
         (result) => OrderingTerm.desc(result.rowId),
-      ])
-      ..limit(5);
+      ]);
+    if (limit != null) query.limit(limit);
     return query.watch().map((rows) => rows.map(_toResult).toList());
   }
 

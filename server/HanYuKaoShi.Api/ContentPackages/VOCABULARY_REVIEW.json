@@ -1,0 +1,32 @@
+{
+  "officialWords": 1200,
+  "levels": {
+    "1": 150,
+    "2": 150,
+    "3": 300,
+    "4": 600
+  },
+  "supplementalWords": 1,
+  "pinyinCorrections": 12,
+  "translationCorrections": 104,
+  "replacedExamples": 346,
+  "bkrsHeadwordMatches": 1197,
+  "compoundConstructions": [
+    "虽然……但是……",
+    "因为……所以……",
+    "不但……而且……",
+    "只有……才……"
+  ],
+  "sources": [
+    "https://www.chinesetest.cn/userfiles/file/HSK/HSK-2015.xlsx",
+    "https://snmandarin.org/wp-content/uploads/2024/10/HSK4-Exam-Syllabus.pdf",
+    "https://bkrs.info/p47",
+    "https://bkrs.info/downloads/daily/dabkrs_261212.gz"
+  ],
+  "acceptedPronunciationVariants": {
+    "东西": "dōng xi — нейтральный второй слог в значении «вещь»",
+    "学生": "xué sheng — нейтральный второй слог в учебном списке",
+    "打算": "dǎ suàn — полный тон второго слога в учебном списке",
+    "好处": "hǎo chu — нейтральный второй слог в значении «польза, преимущество»"
+  }
+}

@@ -1,3 +1,5 @@
+import '../content/learning_text.dart';
+
 import 'package:flutter/material.dart';
 
 import '../practice/audio_prompt.dart';
@@ -95,7 +97,7 @@ class _DiagnosticAnswerTile extends StatelessWidget {
             'Правильный ответ: ${response.question.options[response.question.correctIndex]}',
           ),
           Text(response.isCorrect ? 'Верно' : 'Неверно'),
-          Text(response.question.explanation),
+          Text(learningText(response.question.explanation)),
           if (response.question.audioAsset case final asset?)
             AudioPrompt(asset: asset, onHeard: () {}),
         ],

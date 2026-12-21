@@ -364,7 +364,11 @@ class CatalogWordRepository implements WordRepository {
   Future<List<Word>> getWords() async {
     await content.initialize();
     final catalog = content.catalog;
-    if (catalog != null) return catalog.words;
+    if (catalog != null) {
+      return catalog.words
+          .where((word) => !word.isSupplemental)
+          .toList(growable: false);
+    }
     return _fallback.getWords();
   }
 }

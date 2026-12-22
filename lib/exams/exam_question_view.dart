@@ -100,7 +100,9 @@ class ExamQuestionView extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
         ),
-      if (question.image != null)
+      // Saved attempts may still include an option image in the prompt.
+      if (question.image != null &&
+          !question.options.any((option) => option.image == question.image))
         ExamImage(path: question.image!, label: 'Изображение задания'),
       if (question.section == ExamSection.writing)
         OutlinedButton(

@@ -290,8 +290,12 @@ class InstalledCatalog {
       if (row['media_asset_id'] != null) {
         linkedMedia.insert(0, row['media_asset_id']);
       }
+      final optionMedia = options.map((o) => o['media_asset_id']).toSet();
       String? firstMedia(String kind) {
-        final ids = linkedMedia.where((id) => mediaKinds[id] == kind);
+        final ids = linkedMedia.where(
+          (id) => mediaKinds[id] == kind &&
+              (kind != 'image' || !optionMedia.contains(id)),
+        );
         return ids.isEmpty ? null : mediaPath(ids.first);
       }
 

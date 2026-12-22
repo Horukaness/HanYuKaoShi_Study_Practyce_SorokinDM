@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../sql/012_architecture_alignment.sql" Link="Sql/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../sql/013_content_constraints.sql" Link="Sql/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../sql/014_remove_extra_roles.sql" Link="Sql/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../sql/016_simplify_storage.sql" Link="Sql/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../sql/015_content_integrity.sql" Link="Sql/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../sql/00*.sql" Exclude="../../sql/000_roles.sql" Link="Sql/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

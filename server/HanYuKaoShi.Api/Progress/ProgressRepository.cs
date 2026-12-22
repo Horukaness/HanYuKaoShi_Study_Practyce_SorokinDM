@@ -99,13 +99,16 @@ public sealed class ProgressRepository(ApiDbContext database)
                 throw new ArgumentException("Invalid answer");
             if (Grade(package, tasks[answer.TaskId], answer)) correct++;
         }
+        // Match Npgsql's microsecond precision before PostgreSQL parses the JSON timestamp.
+        var completedAt = request.CompletedAt.AddTicks(
+            -(request.CompletedAt.Ticks % TimeSpan.TicksPerMicrosecond));
         var answers = JsonSerializer.Serialize(request.Answers.Select(answer => new
         {
             taskId = answer.TaskId,
             optionId = answer.OptionId,
             text = answer.Text,
             skipped = answer.Skipped,
-            answeredAt = request.CompletedAt
+            answeredAt = completedAt
         }));
         if (request.Kind == "exercise")
         {
@@ -121,7 +124,7 @@ public sealed class ProgressRepository(ApiDbContext database)
                 SELECT hanyu.begin_attempt({request.SourceId},{user},{request.DeviceId},NULL::uuid,{request.TestId},{request.StartedAt})
                 """, cancellationToken);
             await database.Database.ExecuteSqlInterpolatedAsync($"""
-                CALL hanyu.submit_attempt({request.SourceId},{request.EventId},{request.DeviceId},CAST({answers} AS jsonb),{request.CompletedAt})
+                CALL hanyu.submit_attempt({request.SourceId},{request.EventId},{request.DeviceId},CAST({answers} AS jsonb),{completedAt})
                 """, cancellationToken);
         }
         var result = JsonSerializer.Serialize(new

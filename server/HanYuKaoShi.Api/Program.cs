@@ -8,6 +8,7 @@ using HanYuKaoShi.Api.Http;
 using HanYuKaoShi.Api.Sessions;
 using HanYuKaoShi.Api.Storage;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,16 @@ var connection = builder.Configuration.GetConnectionString("Hanyu")
     ?? throw new InvalidOperationException("Не задано подключение ConnectionStrings:Hanyu.");
 
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 8 * 1024 * 1024);
+// A service account may not have a writable Windows profile.
+var keyDirectory = builder.Configuration["DataProtection:KeyDirectory"];
+if (OperatingSystem.IsWindows() && !string.IsNullOrWhiteSpace(keyDirectory))
+{
+    if (!Path.IsPathFullyQualified(keyDirectory))
+        throw new InvalidOperationException("Укажите абсолютный путь к каталогу ключей Data Protection.");
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(Directory.CreateDirectory(keyDirectory))
+        .ProtectKeysWithDpapi();
+}
 builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(connection,
     postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "api")));
 builder.Services.AddOptions<AuthSessionOptions>().BindConfiguration("Sessions").ValidateDataAnnotations().ValidateOnStart();

@@ -1,0 +1,16 @@
+Mandarin audio recordings, downloaded 2026-11-27.
+Authors: Wei Gao, Vion Nicolas.
+License: Creative Commons Attribution 2.0 France (CC BY 2.0 FR).
+License URL: https://creativecommons.org/licenses/by/2.0/fr/deed.en
+Files are unmodified; local filenames have been renamed.
+
+xiexie.ogg (谢谢, xièxie):
+https://commons.wikimedia.org/wiki/File:Zh-xi%C3%A8xie.ogg
+https://upload.wikimedia.org/wikipedia/commons/1/1f/Zh-xi%C3%A8xie.ogg
+
+danshi.ogg (但是, dànshì):
+https://commons.wikimedia.org/wiki/File:Zh-d%C3%A0nsh%C3%AC.ogg
+https://upload.wikimedia.org/wikipedia/commons/a/af/Zh-d%C3%A0nsh%C3%AC.ogg
+
+Questions, mini-dialogues and Russian explanations are original practice materials.
+They are not official HSK exam questions or textbook excerpts.
